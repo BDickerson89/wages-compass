@@ -9,3 +9,6 @@ wages_compass/data_raw/demo/
 .DS_Store
 .idea/
 .vscode/
+.venv/
+.pytest_cache/
+.ruff_cache/

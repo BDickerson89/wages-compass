@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install fastapi==0.135.1 uvicorn==0.34.0 polars==1.21.0 numpy==2.0.2 \
+            plotly==5.24.1 openpyxl==3.1.5 python-multipart==0.0.20
+          pip install -r requirements-test.txt
+
+      - name: Lint
+        run: ruff check wages_compass/main.py wages_compass/model_utils.py tests
+
+      - name: Test
+        run: pytest tests/ -v

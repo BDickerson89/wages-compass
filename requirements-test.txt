@@ -1,0 +1,5 @@
+# Test-only dependencies. Install alongside wages_compass/requirements.txt [app] packages:
+#   pip install -r wages_compass/requirements.txt -r requirements-test.txt
+pytest==8.3.4
+httpx==0.28.1
+ruff==0.9.6

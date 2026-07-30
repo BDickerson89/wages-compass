@@ -550,7 +550,6 @@ def compute_salary_recommendations(
 
     baseline_events = headcount * turnover_rate
     baseline_comps = compute_cost_components(avg_annual_comp, overtime_hours, manager_hours, manager_hourly_rate, error_cost)
-    baseline_cost = baseline_events * baseline_comps["total_per_event"]
 
     results = []
     for label, target_rate in targets:

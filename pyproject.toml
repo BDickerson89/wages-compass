@@ -1,0 +1,6 @@
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+# E402: main.py intentionally registers the survey router after `app = FastAPI(...)`.
+ignore = ["E402"]
