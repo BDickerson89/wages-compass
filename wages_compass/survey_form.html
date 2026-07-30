@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Intelligence Survey — Wages Compass</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f5f5f2; color: #1a1a2e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
+
+  /* Header */
+  .header { background: rgb(42,50,64); color: rgba(255,255,255,0.88); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 16px; font-weight: 700; }
+  .logo span { color: #4a90e2; }
+  .header-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* Progress */
+  .progress-wrap { background: #e0e0dc; height: 4px; }
+  .progress-bar { height: 4px; background: #4a90e2; transition: width 0.3s ease; }
+  .progress-text { text-align: center; font-size: 12px; color: #888; padding: 8px 0 0; }
+
+  /* Form container */
+  .form-wrap { max-width: 600px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* Survey card */
+  .survey-card { background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .survey-card h1 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .survey-card .intro { font-size: 14px; color: #555; line-height: 1.55; }
+  .respondent-info { background: #f0f4ff; border-radius: 8px; padding: 10px 14px; margin-top: 14px; font-size: 13px; color: #2c4a7a; }
+
+  /* Question blocks */
+  .q-block { margin-bottom: 24px; }
+  .q-label { font-weight: 600; font-size: 14px; margin-bottom: 10px; display: block; }
+  .q-label .q-num { display: inline-block; background: #4a90e2; color: #fff; border-radius: 4px; font-size: 11px; padding: 1px 6px; margin-right: 6px; font-weight: 700; }
+  .q-hint { font-size: 12px; color: #888; margin-bottom: 8px; }
+
+  /* Input styles */
+  input[type=number], input[type=text], textarea, select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid #ddd; border-radius: 8px;
+    font-size: 14px; color: #1a1a2e; background: #fafafa; transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: #4a90e2; background: #fff; }
+  textarea { min-height: 80px; resize: vertical; }
+
+  /* Radio / checkbox groups */
+  .option-group { display: flex; flex-direction: column; gap: 8px; }
+  .option-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid #e0e0dc; border-radius: 8px; cursor: pointer; transition: all 0.12s; background: #fafafa; }
+  .option-item:hover { border-color: #4a90e2; background: #f0f4ff; }
+  .option-item input[type=radio], .option-item input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; accent-color: #4a90e2; }
+  .option-item label { font-size: 14px; cursor: pointer; flex: 1; }
+  .option-item.selected { border-color: #4a90e2; background: #f0f4ff; }
+
+  /* Scale options (horizontal on desktop) */
+  .scale-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .scale-item { text-align: center; padding: 12px 6px; border: 1.5px solid #e0e0dc; border-radius: 8px; cursor: pointer; font-size: 13px; background: #fafafa; transition: all 0.12s; }
+  .scale-item:hover { border-color: #4a90e2; background: #f0f4ff; }
+  .scale-item.selected { border-color: #4a90e2; background: #4a90e2; color: #fff; }
+  .scale-item input { display: none; }
+
+  /* Conditional field */
+  .conditional { display: none; margin-top: 12px; }
+  .conditional.visible { display: block; }
+
+  /* Submit button */
+  .submit-btn { width: 100%; background: #4a90e2; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; margin-top: 8px; }
+  .submit-btn:hover { opacity: 0.88; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Thank you screen */
+  .thankyou { display: none; text-align: center; padding: 48px 24px; }
+  .thankyou .check { font-size: 56px; margin-bottom: 16px; }
+  .thankyou h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .thankyou p { font-size: 14px; color: #555; max-width: 360px; margin: 0 auto; }
+
+  /* Error banner */
+  .error-banner { background: #fde8e8; border: 1px solid #f5a5a5; border-radius: 8px; padding: 10px 14px; color: #c0392b; font-size: 13px; margin-bottom: 12px; display: none; }
+
+  @media (max-width: 480px) {
+    .scale-group { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">Wages<span>Compass</span></div>
+    <div class="header-label">Market Intelligence Survey</div>
+  </div>
+  <div style="font-size:11px;color:rgba(255,255,255,0.4)">Q3 2026</div>
+</div>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+<div class="progress-text" id="progress-text"></div>
+
+<div class="form-wrap">
+
+  <!-- Thank you screen -->
+  <div class="thankyou" id="thankyou">
+    <div class="check">✓</div>
+    <h2>Thank you!</h2>
+    <p>Your response has been recorded. Your compensation team will review these results in the Q3 Market Intelligence Report.</p>
+  </div>
+
+  <!-- Survey form -->
+  <div id="survey-body">
+
+    <!-- Intro card -->
+    <div class="survey-card">
+      <h1>Manager Market Intelligence Survey</h1>
+      <p class="intro">
+        Your compensation team uses this survey to understand what's happening in your local labor market <em>right now</em> — not 18 months from now. This takes about 3 minutes. Your answers are confidential and will only be seen in aggregate.
+      </p>
+      <div class="respondent-info" id="respondent-info" style="display:none">
+        Completing for: <strong id="respondent-name-display"></strong> · <strong id="respondent-location-display"></strong>
+      </div>
+    </div>
+
+    <div class="error-banner" id="error-banner">Something went wrong submitting your response. Please try again.</div>
+
+    <div class="survey-card">
+
+      <!-- Q1: Location -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">1</span>What is your facility or location?</span>
+        <select id="q-location" name="location" required>
+          <option value="">Select your location…</option>
+          <option>Atlanta</option><option>Austin</option><option>Chicago</option>
+          <option>Dallas</option><option>Denver</option><option>Houston</option>
+          <option>Jacksonville</option><option>Los Angeles</option><option>New York</option>
+          <option>Philadelphia</option><option>Phoenix</option><option>San Antonio</option>
+          <option>San Diego</option><option>San Francisco</option><option>Seattle</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <!-- Q2: Hardest roles -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">2</span>Which roles are hardest to fill at your location right now?</span>
+        <div class="q-hint">Select up to 3</div>
+        <div class="option-group" id="q-roles">
+          <div class="option-item"><input type="checkbox" id="r1" value="Cashier"><label for="r1">Cashier</label></div>
+          <div class="option-item"><input type="checkbox" id="r2" value="Sales Associate I"><label for="r2">Sales Associate I</label></div>
+          <div class="option-item"><input type="checkbox" id="r3" value="Sales Associate II"><label for="r3">Sales Associate II</label></div>
+          <div class="option-item"><input type="checkbox" id="r4" value="Inventory Specialist I"><label for="r4">Inventory Specialist I</label></div>
+          <div class="option-item"><input type="checkbox" id="r5" value="Inventory Specialist II"><label for="r5">Inventory Specialist II</label></div>
+          <div class="option-item"><input type="checkbox" id="r6" value="Shift Supervisor"><label for="r6">Shift Supervisor</label></div>
+        </div>
+      </div>
+
+      <!-- Q3: Vacancy days -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">3</span>For your hardest-to-fill role, roughly how many days has it been open?</span>
+        <input type="number" id="q-vacancy" name="vacancy_days" min="0" max="365" placeholder="e.g. 30">
+      </div>
+
+      <!-- Q4: Lost to competitor -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">4</span>Have you lost employees to a specific local employer in the last 90 days?</span>
+        <div class="option-group">
+          <div class="option-item"><input type="radio" name="lost_comp" id="lc-yes" value="yes" onchange="toggleConditional('q5-cond', true)"><label for="lc-yes">Yes</label></div>
+          <div class="option-item"><input type="radio" name="lost_comp" id="lc-no" value="no" onchange="toggleConditional('q5-cond', false)"><label for="lc-no">No</label></div>
+        </div>
+        <!-- Q5: Conditional -->
+        <div class="conditional" id="q5-cond">
+          <span class="q-label" style="margin-top:14px"><span class="q-num">5</span>Which employer(s)? Be specific — this helps us map the competition.</span>
+          <input type="text" id="q-competitor" name="competitor_name" placeholder="e.g. Amazon Fulfillment, Target, UPS Warehouse">
+        </div>
+      </div>
+
+      <!-- Q6: Benefits -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">6</span>What have candidates mentioned wanting that we don't currently offer?</span>
+        <div class="option-group" id="q-benefits">
+          <div class="option-item"><input type="checkbox" id="b1" value="Sign-on bonus"><label for="b1">Sign-on bonus</label></div>
+          <div class="option-item"><input type="checkbox" id="b2" value="Flexible schedule"><label for="b2">Flexible / alternate schedule</label></div>
+          <div class="option-item"><input type="checkbox" id="b3" value="Transportation assistance"><label for="b3">Transportation assistance</label></div>
+          <div class="option-item"><input type="checkbox" id="b4" value="Childcare assistance"><label for="b4">Childcare assistance</label></div>
+          <div class="option-item"><input type="checkbox" id="b5" value="Additional PTO"><label for="b5">Additional PTO</label></div>
+          <div class="option-item"><input type="checkbox" id="b6" value="Health benefits improvement"><label for="b6">Better health benefits</label></div>
+          <div class="option-item"><input type="checkbox" id="b7" value="Remote work"><label for="b7">Remote / hybrid option</label></div>
+        </div>
+      </div>
+
+      <!-- Q7: Pay competitive -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">7</span>In your honest view, is our starting pay competitive in your local market?</span>
+        <div class="scale-group" id="q-pay-scale">
+          <div class="scale-item" onclick="selectScale(this, 'pay_competitive', 'Well below')"><input type="radio" name="pay_competitive" value="Well below">Well below</div>
+          <div class="scale-item" onclick="selectScale(this, 'pay_competitive', 'Below')"><input type="radio" name="pay_competitive" value="Below">Below</div>
+          <div class="scale-item" onclick="selectScale(this, 'pay_competitive', 'About right')"><input type="radio" name="pay_competitive" value="About right">About right</div>
+          <div class="scale-item" onclick="selectScale(this, 'pay_competitive', 'Above')"><input type="radio" name="pay_competitive" value="Above">Above</div>
+        </div>
+      </div>
+
+      <!-- Q8: Informal raise -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">8</span>Have you had to informally offer a higher starting rate to close a candidate in the last 90 days?</span>
+        <div class="option-group">
+          <div class="option-item"><input type="radio" name="informal_raise" id="ir-yes" value="yes"><label for="ir-yes">Yes — I've done this to get someone in the door</label></div>
+          <div class="option-item"><input type="radio" name="informal_raise" id="ir-no" value="no"><label for="ir-no">No</label></div>
+        </div>
+      </div>
+
+      <!-- Q9: Open notes -->
+      <div class="q-block">
+        <span class="q-label"><span class="q-num">9</span>Anything else the compensation team should know about your local market? <span style="font-weight:400;color:#888">(optional)</span></span>
+        <textarea id="q-notes" name="open_notes" placeholder="What's happening in your market that a spreadsheet wouldn't capture?"></textarea>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="submitSurvey()">Submit Response</button>
+
+    </div><!-- /survey-card -->
+  </div><!-- /survey-body -->
+</div><!-- /form-wrap -->
+
+<script>
+const TEMPLATE = '__SURVEY_TEMPLATE__';
+const RESPONDENT_NAME = '__RESPONDENT_NAME__';
+const RESPONDENT_LOC  = '__RESPONDENT_LOCATION__';
+const TOKEN = window.location.pathname.split('/').pop();
+
+// Show respondent info if injected
+if (RESPONDENT_NAME && RESPONDENT_NAME !== '__RESPONDENT_NAME__') {
+  document.getElementById('respondent-info').style.display = 'block';
+  document.getElementById('respondent-name-display').textContent = RESPONDENT_NAME;
+  document.getElementById('respondent-location-display').textContent = RESPONDENT_LOC;
+  // Pre-select location
+  const sel = document.getElementById('q-location');
+  for (let opt of sel.options) {
+    if (opt.value === RESPONDENT_LOC) { sel.value = RESPONDENT_LOC; break; }
+  }
+}
+
+// Progress tracking
+const TOTAL_QUESTIONS = 9;
+function updateProgress() {
+  let answered = 0;
+  if (document.getElementById('q-location').value) answered++;
+  if (document.querySelectorAll('#q-roles input:checked').length) answered++;
+  if (document.getElementById('q-vacancy').value) answered++;
+  if (document.querySelector('input[name=lost_comp]:checked')) answered++;
+  if (document.querySelectorAll('#q-benefits input:checked').length) answered++;
+  if (document.querySelector('.scale-item.selected[data-name=pay_competitive]')) answered++;
+  if (document.querySelector('input[name=informal_raise]:checked')) answered++;
+  const pct = Math.round(answered / TOTAL_QUESTIONS * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = answered > 0 ? `${pct}% complete` : '';
+}
+document.body.addEventListener('change', updateProgress);
+document.body.addEventListener('click', updateProgress);
+
+function toggleConditional(id, show) {
+  document.getElementById(id).classList.toggle('visible', show);
+  if (!show) document.getElementById('q-competitor').value = '';
+}
+
+const scaleState = {};
+function selectScale(el, name, value) {
+  document.querySelectorAll(`.scale-item[data-name=${name}]`).forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  el.dataset.name = name;
+  scaleState[name] = value;
+  el.querySelector('input').checked = true;
+}
+// Tag scale items with data-name on load
+document.querySelectorAll('.scale-group .scale-item').forEach(el => {
+  const input = el.querySelector('input');
+  if (input) el.dataset.name = input.name;
+});
+
+// Limit role checkboxes to 3
+document.querySelectorAll('#q-roles input[type=checkbox]').forEach(cb => {
+  cb.addEventListener('change', () => {
+    const checked = document.querySelectorAll('#q-roles input:checked');
+    if (checked.length > 3) cb.checked = false;
+    // Style selected
+    document.querySelectorAll('#q-roles .option-item').forEach(item => {
+      item.classList.toggle('selected', item.querySelector('input').checked);
+    });
+  });
+});
+
+// Style checkboxes and radios on change
+document.querySelectorAll('#q-benefits input[type=checkbox]').forEach(cb => {
+  cb.addEventListener('change', () => {
+    cb.closest('.option-item').classList.toggle('selected', cb.checked);
+  });
+});
+document.querySelectorAll('input[type=radio]').forEach(rb => {
+  rb.addEventListener('change', () => {
+    const name = rb.name;
+    document.querySelectorAll(`input[name=${name}]`).forEach(r => {
+      r.closest('.option-item')?.classList.toggle('selected', r.checked);
+    });
+  });
+});
+
+async function submitSurvey() {
+  const btn = document.getElementById('submit-btn');
+  const errBanner = document.getElementById('error-banner');
+  errBanner.style.display = 'none';
+
+  const location = document.getElementById('q-location').value;
+  const hardest_roles = [...document.querySelectorAll('#q-roles input:checked')].map(c => c.value);
+  const vacancy_days = parseInt(document.getElementById('q-vacancy').value) || null;
+  const lost_to_competitor = document.querySelector('input[name=lost_comp]:checked')?.value || '';
+  const competitor_name = document.getElementById('q-competitor').value.trim();
+  const benefits_requested = [...document.querySelectorAll('#q-benefits input:checked')].map(c => c.value);
+  const pay_competitive = document.querySelector('input[name=pay_competitive]:checked')?.value || scaleState['pay_competitive'] || '';
+  const informal_raise = document.querySelector('input[name=informal_raise]:checked')?.value || '';
+  const open_notes = document.getElementById('q-notes').value.trim();
+
+  if (!location || !hardest_roles.length || !lost_to_competitor || !pay_competitive || !informal_raise) {
+    errBanner.textContent = 'Please answer all required questions before submitting.';
+    errBanner.style.display = 'block';
+    errBanner.scrollIntoView({behavior: 'smooth', block: 'center'});
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+
+  try {
+    const res = await fetch(`/s/${TOKEN}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        location, hardest_roles, vacancy_days,
+        lost_to_competitor, competitor_name,
+        benefits_requested, pay_competitive,
+        informal_raise, open_notes,
+      }),
+    });
+    if (res.ok) {
+      document.getElementById('survey-body').style.display = 'none';
+      document.getElementById('thankyou').style.display = 'block';
+      document.getElementById('progress-bar').style.width = '100%';
+      document.getElementById('progress-text').textContent = 'Complete';
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    } else {
+      throw new Error(await res.text());
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Submit Response';
+    errBanner.textContent = 'Something went wrong. Please try again.';
+    errBanner.style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>

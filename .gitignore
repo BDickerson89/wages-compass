@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.db
+wages_compass/data_raw/
+wages_compass/data_processed/*.png
+wages_compass/data_raw/demo/
+.DS_Store
+.idea/
+.vscode/

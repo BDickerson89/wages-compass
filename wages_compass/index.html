@@ -1,0 +1,3799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wage Tool</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button, input, select, textarea { touch-action: manipulation; font-family: inherit; }
+
+    :root {
+      --bg: #f3efe7;
+      --nav-bg: rgba(255,255,255,0.92);
+      --card-bg: rgba(255,255,255,0.80);
+      --text: rgba(0,0,0,0.85);
+      --muted: rgba(0,0,0,0.45);
+      --accent: #1a5c8a;
+      --accent-light: rgba(26,92,138,0.10);
+      --accent-hover: #154e78;
+      --border: rgba(0,0,0,0.10);
+      --nav-h: 52px;
+      --panel-bg: #ebe4d8;
+      --modal-bg: #f8f3eb;
+      --input-bg: #ffffff;
+      --hover-bg: rgba(26,92,138,0.07);
+      --text-body: rgba(0,0,0,0.72);
+      --text-faint: rgba(0,0,0,0.32);
+      --good: #1e7e34;
+      --warn: #856404;
+      --bad: #b21f2d;
+      --good-bg: rgba(46,160,67,0.12);
+      --warn-bg: rgba(255,193,7,0.18);
+      --bad-bg: rgba(220,53,69,0.12);
+      color-scheme: light;
+    }
+
+    body.dark-mode {
+      --bg: #1e2535;
+      --nav-bg: rgba(22,29,45,0.95);
+      --card-bg: rgba(255,255,255,0.05);
+      --text: rgba(255,255,255,0.88);
+      --muted: rgba(255,255,255,0.45);
+      --accent: #5ba3d9;
+      --accent-light: rgba(91,163,217,0.12);
+      --accent-hover: #4b93c9;
+      --border: rgba(255,255,255,0.10);
+      --panel-bg: #161d2d;
+      --modal-bg: #1e2535;
+      --input-bg: rgba(255,255,255,0.06);
+      --hover-bg: rgba(91,163,217,0.08);
+      --text-body: rgba(255,255,255,0.72);
+      --text-faint: rgba(255,255,255,0.30);
+      --good: #5dd879;
+      --warn: #ffd140;
+      --bad: #f07070;
+      --good-bg: rgba(46,160,67,0.15);
+      --warn-bg: rgba(255,193,7,0.15);
+      --bad-bg: rgba(220,53,69,0.15);
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--nav-bg);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0 1.25rem;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-brand {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      margin-right: 0.75rem;
+      cursor: pointer;
+    }
+
+    .nav-divider { width: 1px; height: 18px; background: var(--border); margin: 0 0.25rem; }
+
+    .nav-btn {
+      background: none; border: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--hover-bg); }
+    .nav-btn.active { color: var(--accent); font-weight: 600; }
+
+    .nav-spacer { flex: 1; }
+
+    .dark-toggle {
+      background: none; border: none;
+      color: var(--muted); font-size: 1rem;
+      padding: 0.35rem 0.5rem;
+      cursor: pointer; border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .dark-toggle:hover { color: var(--text); background: var(--hover-bg); }
+
+    /* ── Pages ── */
+    .page { display: none; padding-top: var(--nav-h); min-height: 100vh; }
+    .page.active { display: block; }
+
+    /* ═══════════════════════════════════════════════════
+       LANDING PAGE
+    ══════════════════════════════════════════════════════ */
+    #page-landing.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--nav-h) 1.25rem 4rem;
+    }
+
+    .landing-hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 5rem auto 3.5rem;
+    }
+
+    .landing-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .landing-hero h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .landing-hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .landing-subhead {
+      font-size: 1.1rem;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .landing-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.85rem 2rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    .landing-cta:hover { background: var(--accent-hover); }
+    .landing-cta:active { transform: scale(0.97); }
+
+    .landing-proof {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .proof-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+    }
+
+    .proof-stat {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+
+    .proof-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .proof-source {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .landing-position-note {
+      max-width: 680px;
+      width: 100%;
+      margin: 2.5rem auto 0;
+      background: var(--accent-light);
+      border: 1px solid rgba(26,92,138,0.18);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--text-body);
+      line-height: 1.65;
+      text-align: center;
+    }
+
+    body.dark-mode .landing-position-note {
+      border-color: rgba(91,163,217,0.2);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       INTAKE FORM
+    ══════════════════════════════════════════════════════ */
+    #page-form {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: calc(var(--nav-h) + 2rem) 1.25rem 4rem;
+    }
+
+    .form-progress {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 2.5rem;
+    }
+
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      flex: 1;
+    }
+
+    .progress-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .progress-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .progress-dot.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .progress-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .progress-label.active { color: var(--accent); }
+
+    .progress-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      margin-bottom: 1.1rem;
+      max-width: 60px;
+      transition: background 0.2s;
+    }
+
+    .progress-line.done { background: var(--accent); }
+
+    .form-step { display: none; }
+    .form-step.active { display: block; }
+
+    .form-step-heading {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .form-step-sub {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 1.25rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      line-height: 1.5;
+    }
+
+    .advanced-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      padding: 0.6rem 0.85rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      user-select: none;
+      transition: color 0.15s, background 0.15s;
+    }
+    .advanced-toggle:hover { color: var(--text); background: var(--hover-bg); }
+    .advanced-toggle-icon { margin-left: auto; font-size: 0.75rem; transition: transform 0.2s; }
+    .advanced-toggle.open .advanced-toggle-icon { transform: rotate(180deg); }
+    .advanced-toggle.open { color: var(--accent); }
+
+    .advanced-body {
+      display: none;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      padding: 1rem 0.85rem 0.5rem;
+      background: var(--card-bg);
+      margin-bottom: 0.5rem;
+    }
+    .advanced-body.open { display: block; }
+    .advanced-body .field { margin-bottom: 1rem; }
+    .advanced-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--accent-light);
+      border-radius: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .radio-option {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .radio-option input[type="radio"] { display: none; }
+
+    .radio-option label {
+      display: block;
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .radio-option input:checked + label {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-light);
+      font-weight: 600;
+    }
+
+    .form-nav {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    .btn-back {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .btn-back:hover { color: var(--text); border-color: var(--text); }
+
+    .btn-next {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-next:hover { background: var(--accent-hover); }
+    .btn-next:active { transform: scale(0.98); }
+
+    .btn-analyze {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-analyze:hover { background: var(--accent-hover); }
+    .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--bad);
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    /* ── CSV Upload Panel ───────────────────────────────── */
+    .csv-panel {
+      margin-bottom: 2rem;
+    }
+
+    .csv-drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: var(--card-bg);
+    }
+    .csv-drop-zone:hover, .csv-drop-zone.drag-active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .csv-drop-zone input[type="file"] { display: none; }
+    .csv-drop-icon {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+      color: var(--muted);
+    }
+    .csv-drop-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .csv-drop-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .csv-drop-link {
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .csv-mapper {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      background: var(--card-bg);
+    }
+    .csv-mapper-heading {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .csv-mapper-field {
+      margin-bottom: 0.85rem;
+    }
+    .csv-mapper-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .csv-mapper-field label span {
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .csv-mapper-field select,
+    .csv-mapper-field input[type="text"] {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .csv-mapper-field select:focus,
+    .csv-mapper-field input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .csv-mapper-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-body);
+      cursor: pointer;
+    }
+    .csv-preview-stats {
+      font-size: 0.82rem;
+      color: var(--text-body);
+      background: var(--accent-light);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+      margin-top: 0.75rem;
+      line-height: 1.6;
+    }
+    .csv-apply-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.25rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .csv-apply-btn:hover { background: var(--accent-hover); }
+    .csv-cancel-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.6rem 1.25rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .csv-cancel-btn:hover { color: var(--text); border-color: var(--text); }
+
+    .csv-applied-badge {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--good-bg);
+      border: 1px solid var(--good);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      font-size: 0.82rem;
+      color: var(--good);
+      font-weight: 500;
+    }
+    .csv-applied-clear {
+      background: none;
+      border: none;
+      color: var(--good);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      opacity: 0.7;
+    }
+    .csv-applied-clear:hover { opacity: 1; }
+
+    /* ═══════════════════════════════════════════════════
+       RESULTS PAGE
+    ══════════════════════════════════════════════════════ */
+    #page-results {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: calc(var(--nav-h) + 1.5rem) 1.25rem 5rem;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .results-context {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .results-edit-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .results-edit-btn:hover { color: var(--text); border-color: var(--text); }
+
+    .results-export-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.35rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .results-export-btn:hover { opacity: 0.85; }
+
+    /* Print-only header — hidden on screen */
+    #print-header { display: none; }
+
+    .results-headline {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 2rem 1.75rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    .results-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .results-big-number {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--bad);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .results-big-sub {
+      font-size: 1rem;
+      color: var(--text-body);
+      margin-bottom: 1.25rem;
+    }
+
+    .results-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+    }
+
+    .results-stat {
+      text-align: center;
+    }
+
+    .results-stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .results-stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      line-height: 1.4;
+    }
+
+    .results-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .results-section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .benchmark-context {
+      font-size: 0.88rem;
+      color: var(--text-body);
+      line-height: 1.65;
+      margin-top: 0.75rem;
+    }
+
+    /* Scenarios table */
+    .scenarios-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .scenarios-table th {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 0.75rem 0.6rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scenarios-table th:first-child { text-align: left; }
+
+    .scenarios-table td {
+      padding: 0.7rem 0.75rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scenarios-table td:first-child { text-align: left; font-weight: 600; }
+
+    .scenarios-table tr:last-child td { border-bottom: none; }
+
+    .scenarios-table tr.current-row td { color: var(--muted); font-style: italic; }
+
+    .scenarios-table .savings-positive { color: var(--good); font-weight: 700; }
+    .scenarios-table .savings-zero { color: var(--muted); }
+
+    .scenarios-table td.current-col { color: var(--muted); }
+    .scenarios-table th.current-col { color: var(--muted); }
+    .scenarios-table tr.comparison-divider td {
+      padding: 0;
+      height: 1px;
+      background: var(--border);
+      border: none;
+    }
+    .scenarios-table tr.comparison-bold-row td { border-top: 1px solid var(--border); }
+
+    /* Phased strategy section */
+    .phased-model-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    .phased-model-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: var(--panel-bg);
+    }
+    .phased-model-card:hover { border-color: var(--accent); }
+    .phased-model-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74,144,226,0.18);
+    }
+    .phased-model-card-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .phased-model-card-headline {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.2rem;
+    }
+    .phased-model-card-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 0.75rem;
+    }
+    .phased-model-card-btn {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.28rem 0.85rem;
+      border-radius: 20px;
+      background: var(--border);
+      color: var(--text);
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+    }
+    .phased-model-card.selected .phased-model-card-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+    .phased-section-divider {
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--panel-bg);
+      padding: 0.45rem 0.75rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: left !important;
+    }
+    .phased-instructions-panel { display: none; }
+    .phased-instructions-panel.active {
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .phased-phase-block {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .phased-phase-block:last-child { border-bottom: none; }
+    .phased-phase-header {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.55rem;
+    }
+    .phased-checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .phased-checklist li {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      padding: 0.3rem 0 0.3rem 1.4rem;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .phased-checklist li:last-child { border-bottom: none; }
+    .phased-checklist li::before {
+      content: "□";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+    .phased-trigger {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-top: 0.55rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+    }
+    .phased-cta-btn {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.65rem 1.75rem;
+      border-radius: 24px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+
+    .roi-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 20px;
+      background: var(--good-bg);
+      color: var(--good);
+      letter-spacing: 0.04em;
+    }
+
+    /* Salary recommendation cards */
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    @media (max-width: 700px) {
+      .rec-grid { grid-template-columns: 1fr; }
+    }
+    .rec-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      background: var(--surface);
+    }
+    .rec-card-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .rec-card-comp {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .rec-card-hourly {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .rec-card-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      padding: 0.2rem 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .rec-card-row span:last-child { font-weight: 600; color: var(--text); }
+    .rec-card-net {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.35rem 0 0;
+      border-top: 2px solid var(--border);
+      margin-top: 0.2rem;
+    }
+    .rec-already {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 20px;
+      background: var(--good-bg);
+      color: var(--good);
+      font-weight: 700;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    /* Methodology accordion */
+    .method-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      padding: 0;
+      color: var(--text);
+    }
+
+    .method-toggle-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .method-chevron {
+      font-size: 0.7rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .method-chevron.open { transform: rotate(180deg); }
+
+    .method-body {
+      display: none;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .method-body.open { display: block; }
+
+    .method-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .method-row:last-child { border-bottom: none; }
+
+    .method-row-name { color: var(--text-body); }
+
+    .method-row-formula {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    .method-row-value {
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .method-assumption {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      background: var(--panel-bg);
+      border-radius: 6px;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       BENCHMARK PAGE (existing gauge dashboard)
+    ══════════════════════════════════════════════════════ */
+    #page-benchmark {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: var(--nav-h) 1.25rem 3rem;
+    }
+
+    .sticky-slider-wrapper {
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 50;
+      background: var(--bg);
+      padding: 0.4rem 0 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-compact-header {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 0.35rem;
+    }
+
+    .page-compact-header .eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .page-compact-header h1 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .slider-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 1.25rem 0.6rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+    }
+
+    .slider-label span { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+
+    #pay-display { font-size: 1.1rem; font-weight: 800; color: var(--accent); }
+
+    #pay-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .slider-hint { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; text-align: center; }
+
+    .state-selector-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.55rem;
+      padding-top: 0.45rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .state-label { font-size: 0.82rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+
+    #state-select {
+      flex: 1;
+      font-size: 0.82rem;
+      padding: 0.28rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      cursor: pointer;
+      max-width: 220px;
+    }
+
+    .living-wage-tag { font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .living-wage-tag strong { color: var(--text); }
+
+    .gauges-featured {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .gauges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .gauge-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .gauge-card.featured {
+      border: 2px solid var(--accent);
+      background: var(--accent-light);
+    }
+
+    .gauge-card-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.6rem 1rem 0;
+      text-align: center;
+    }
+
+    .gauge-card.featured .gauge-card-label { color: var(--accent); }
+
+    .gauge-plot { height: 200px; }
+    .gauge-card.featured .gauge-plot { height: 170px; }
+
+    .gauge-context {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 0 0.75rem 0.65rem;
+      line-height: 1.45;
+    }
+
+    .report-card {
+      margin-top: 1.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .report-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 0.9rem 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .report-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .report-pay-label { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+    .report-pay-label span { color: var(--accent); }
+
+    .report-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.6rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .report-row:last-child { border-bottom: none; }
+
+    .report-row-left { display: flex; flex-direction: column; gap: 0.15rem; }
+
+    .report-metric-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+    .report-benchmark { font-size: 0.75rem; color: var(--muted); }
+
+    .report-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+      min-width: 5rem;
+    }
+
+    .report-signal {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      white-space: nowrap;
+      min-width: 5.5rem;
+      text-align: center;
+    }
+
+    .report-signal.good { background: var(--good-bg); color: var(--good); }
+    .report-signal.warn { background: var(--warn-bg); color: var(--warn); }
+    .report-signal.bad  { background: var(--bad-bg);  color: var(--bad); }
+
+    .source-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2rem;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       ABOUT PAGE
+    ══════════════════════════════════════════════════════ */
+    #page-about { padding: 0 1.25rem 5rem; padding-top: var(--nav-h); }
+
+    .about-hero {
+      text-align: center;
+      padding: 4rem 1.25rem 3rem;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .about-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .about-hero h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+    }
+
+    .about-tagline {
+      font-size: 1.1rem;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .about-rule { border: none; border-top: 1px solid var(--border); max-width: 900px; margin: 0 auto; }
+
+    .about-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      max-width: 900px;
+      margin: 2.5rem auto;
+    }
+
+    .about-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem 1.5rem;
+    }
+
+    .about-card-icon { font-size: 1.6rem; margin-bottom: 0.75rem; }
+
+    .about-card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .about-card p { font-size: 0.97rem; line-height: 1.75; color: var(--text-body); margin: 0; }
+
+    .about-section { max-width: 760px; margin: 2.5rem auto 0; }
+
+    .about-section-label {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.85rem;
+    }
+
+    .about-section h2 { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 1rem; }
+
+    .about-section p { font-size: 1.02rem; line-height: 1.85; color: var(--text-body); margin-bottom: 1.1rem; }
+    .about-section p:last-child { margin-bottom: 0; }
+
+    .about-pullquote {
+      border-left: 3px solid var(--accent);
+      margin: 2rem 0;
+      padding: 0.75rem 1.25rem;
+      background: var(--accent-light);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .about-pullquote p { font-size: 1.08rem !important; font-style: italic; color: var(--text) !important; margin: 0 !important; }
+
+    /* ═══════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════════ */
+    @media (max-width: 680px) {
+      .landing-hero h1 { font-size: 2.1rem; }
+      .landing-proof { grid-template-columns: 1fr; }
+      .gauges-featured, .gauges-grid { grid-template-columns: 1fr; }
+      .about-cards { grid-template-columns: 1fr; }
+      .results-stats-row { grid-template-columns: 1fr; gap: 0.5rem; }
+      .field-row { grid-template-columns: 1fr; }
+      .scenarios-table { font-size: 0.78rem; }
+      .scenarios-table th, .scenarios-table td { padding: 0.55rem 0.4rem; }
+    }
+
+    /* Comparison table mode toggle */
+    .comp-table-toggle {
+      display: inline-flex;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 0.85rem;
+    }
+    .ctt-btn {
+      background: none;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 0.38rem 0.95rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .ctt-btn:last-child { border-right: none; }
+    .ctt-btn.active { background: var(--accent); color: #fff; }
+    .ctt-btn:hover:not(.active) { color: var(--text); background: var(--hover-bg); }
+
+    /* ═══════════════════════════════════════════════════
+       EXPERIMENT DASHBOARD
+    ══════════════════════════════════════════════════════ */
+    #page-experiments {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: calc(var(--nav-h) + 1.5rem) 1.25rem 5rem;
+    }
+
+    .exp-empty { text-align: center; padding: 5rem 1.25rem; }
+    .exp-empty-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.4; }
+    .exp-empty-heading { font-size: 1.35rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+    .exp-empty-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.65; max-width: 420px; margin: 0 auto 1.5rem; }
+
+    .exp-header-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .exp-status {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+    .exp-status.active { background: var(--good-bg); color: var(--good); }
+    .exp-status.completed { background: var(--accent-light); color: var(--accent); }
+
+    .exp-link-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+      margin-bottom: 1.25rem;
+      min-width: 0;
+    }
+    .exp-link-url {
+      flex: 1;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--text-body);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .exp-link-copy {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.3rem 0.8rem;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .exp-link-copy:hover { opacity: 0.85; }
+
+    .exp-baseline-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 680px) { .exp-baseline-grid { grid-template-columns: 1fr; } }
+
+    .exp-stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+    .exp-stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .exp-stat-baseline { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .exp-stat-arrow { font-size: 0.75rem; color: var(--muted); margin: 0.2rem 0; }
+    .exp-stat-target { font-size: 0.88rem; font-weight: 600; color: var(--accent); }
+    .exp-stat-actual { font-size: 0.82rem; color: var(--good); font-weight: 600; margin-top: 0.25rem; }
+
+    .exp-checkin-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .exp-add-checkin {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .exp-add-checkin:hover { opacity: 0.85; }
+
+    .checkin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .checkin-table th {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 0.75rem 0.6rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    .checkin-table th:first-child { text-align: left; }
+    .checkin-table td {
+      padding: 0.65rem 0.75rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .checkin-table td:first-child { text-align: left; }
+    .checkin-table tr:last-child td { border-bottom: none; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--modal-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .modal-heading { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-bottom: 0.35rem; letter-spacing: -0.02em; }
+    .modal-sub { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.25rem; }
+    .modal-footer { display: flex; gap: 0.75rem; margin-top: 1.5rem; justify-content: flex-end; }
+    .modal-cancel {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.55rem 1.25rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-cancel:hover { color: var(--text); border-color: var(--text); }
+    .modal-confirm {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.5rem;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .modal-confirm:hover { opacity: 0.88; }
+    .modal-confirm:disabled { opacity: 0.55; cursor: not-allowed; }
+    .modal-summary-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: var(--text-body);
+      margin-bottom: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       PRINT / EXECUTIVE SUMMARY
+    ══════════════════════════════════════════════════════ */
+    @media print {
+      * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      body {
+        background: #fff !important;
+        color: #111 !important;
+        font-size: 9pt;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Hide all non-results UI */
+      .nav-bar,
+      #page-landing,
+      #page-form,
+      #page-benchmark,
+      #page-about,
+      #page-experiments,
+      .modal-overlay,
+      .results-edit-btn,
+      .results-export-btn,
+      .method-toggle,
+      .method-chevron { display: none !important; }
+
+      /* Show the print header */
+      #print-header {
+        display: block !important;
+        padding: 0 0 10pt;
+        margin-bottom: 12pt;
+        border-bottom: 1.5pt solid #222;
+        color: #111;
+      }
+
+      /* Show the results page regardless of JS state */
+      #page-results {
+        display: block !important;
+        padding: 0.5in 0.6in !important;
+        max-width: 100% !important;
+      }
+
+      /* Keep sections together and avoid mid-section breaks */
+      .results-section { page-break-inside: avoid; margin-bottom: 14pt; }
+      .results-headline { page-break-inside: avoid; margin-bottom: 14pt; }
+
+      /* Compact headline */
+      .results-big-number { font-size: 28pt !important; }
+      .results-big-sub { font-size: 9pt !important; }
+      .results-stats-row { gap: 1rem !important; }
+      .results-stat-val { font-size: 1.1rem !important; }
+
+      /* Charts — constrain height so both fit on the first page */
+      #chart-breakdown { height: 160px !important; min-height: 0 !important; }
+      #chart-scatter   { height: 180px !important; min-height: 0 !important; }
+
+      /* Plotly chart background to white */
+      #chart-breakdown svg, #chart-scatter svg { background: #fff !important; }
+
+      /* Recommendation cards */
+      .rec-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 8pt !important; }
+      .rec-card { padding: 7pt 9pt !important; border: 0.5pt solid #bbb !important; background: #f9f9f9 !important; }
+      .rec-card-comp { font-size: 11pt !important; }
+
+      /* Scenarios table */
+      .scenarios-table { font-size: 7.5pt !important; }
+      .scenarios-table th,
+      .scenarios-table td { padding: 4pt 5pt !important; }
+
+      /* Open the methodology accordion */
+      .method-body { display: block !important; max-height: none !important; overflow: visible !important; }
+
+      /* Colour overrides for print legibility */
+      :root {
+        --good: #1a6e35 !important;
+        --bad:  #b32b2b !important;
+        --muted: #555 !important;
+        --text: #111 !important;
+        --border: #ccc !important;
+      }
+      .savings-positive { color: #1a6e35 !important; }
+      .roi-badge { background: #d4edda !important; color: #1a6e35 !important; }
+      .results-section-title { color: #111 !important; border-color: #ccc !important; }
+      .method-row { border-color: #ddd !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav>
+  <span class="nav-brand" onclick="showPage('landing')">Wage Tool</span>
+  <div class="nav-divider"></div>
+  <button class="nav-btn active" data-page="landing">Home</button>
+  <button class="nav-btn" data-page="form">Analyze</button>
+  <button class="nav-btn" data-page="experiments">Experiments</button>
+  <button class="nav-btn" data-page="benchmark">Benchmark Data</button>
+  <button class="nav-btn" data-page="about">About</button>
+  <div class="nav-spacer"></div>
+  <button class="dark-toggle" id="dark-btn" title="Toggle dark mode">☀</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     LANDING PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-landing" class="page active">
+  <div class="landing-hero">
+    <div class="landing-eyebrow">Compensation Analytics · Mid-Market Employers</div>
+    <h1>Find the point where your pay practices <em>optimize profit.</em></h1>
+    <p class="landing-subhead">
+      You have market data. You have cost-of-labor data. You have compensation software.
+      Wage Tool is the next step — the analytical layer that answers the question none of them can:
+      where in your pay structure do your practices optimize EBITDA?
+    </p>
+    <button class="landing-cta" onclick="showPage('form')">
+      Run Your Analysis &nbsp;→
+    </button>
+  </div>
+
+  <div class="landing-proof">
+    <div class="proof-card">
+      <div class="proof-stat">3×</div>
+      <div class="proof-label">Lower turnover at higher-wage companies</div>
+      <div class="proof-source">Costco vs. industry average retail — SEC EDGAR, BLS JOLTS (2005–2025)</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-stat">~17%</div>
+      <div class="proof-label">Replacement cost per hourly turnover event</div>
+      <div class="proof-source">Component model: separation, vacancy, recruiting, training, ramp-up</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-stat">$0</div>
+      <div class="proof-label">ROI tools designed specifically for this question</div>
+      <div class="proof-source">Market data tells you what people earn. It doesn't tell you what return you get.</div>
+    </div>
+  </div>
+
+  <div class="landing-position-note">
+    Wage Tool works alongside your existing market data (Mercer, PayFactors, ERI) — not instead of it.
+    We are the analytical layer that makes those investments more valuable by answering the question they were never designed to answer.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     INTAKE FORM
+════════════════════════════════════════════════════════ -->
+<div id="page-form" class="page">
+
+  <!-- CSV Upload Panel -->
+  <div class="csv-panel" id="csv-panel">
+
+    <!-- Phase 1: drop zone -->
+    <div class="csv-drop-zone" id="csv-drop-zone">
+      <input type="file" id="csv-file-input" accept=".csv" />
+      <div class="csv-drop-icon">⬆</div>
+      <div class="csv-drop-label">Drop your compensation CSV here or <span class="csv-drop-link">browse</span></div>
+      <div class="csv-drop-sub">Headcount, average pay, and separations are calculated automatically. Your data never leaves your browser.</div>
+    </div>
+
+    <!-- Phase 2: column mapper -->
+    <div class="csv-mapper" id="csv-mapper" style="display:none">
+      <div class="csv-mapper-heading">Map your columns</div>
+
+      <div class="csv-mapper-field">
+        <label for="csv-col-comp">Compensation column</label>
+        <select id="csv-col-comp"></select>
+      </div>
+
+      <div class="csv-mapper-field">
+        <label class="csv-mapper-checkbox">
+          <input type="checkbox" id="csv-is-hourly" />
+          This column is an hourly rate &mdash; multiply by 2,080 to annualize
+        </label>
+      </div>
+
+      <div class="csv-mapper-field">
+        <label for="csv-col-status">Employment status column <span>(optional — used to count separations)</span></label>
+        <select id="csv-col-status"></select>
+      </div>
+
+      <div class="csv-mapper-field" id="csv-term-value-row" style="display:none">
+        <label for="csv-term-value">Value that means "terminated" or "separated"</label>
+        <input type="text" id="csv-term-value" placeholder='e.g. Terminated, Inactive, T' />
+      </div>
+
+      <div class="csv-preview-stats" id="csv-preview-stats" style="display:none"></div>
+
+      <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+        <button class="csv-apply-btn" onclick="applyCSV()">Apply to form →</button>
+        <button class="csv-cancel-btn" onclick="clearCSV()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Phase 3: applied summary -->
+    <div class="csv-applied-badge" id="csv-applied" style="display:none">
+      <span id="csv-applied-text"></span>
+      <button class="csv-applied-clear" onclick="clearCSV()">✕ Clear</button>
+    </div>
+
+  </div>
+
+  <div class="form-progress">
+    <div class="progress-step">
+      <div class="progress-dot active" id="dot-1">1</div>
+      <div class="progress-label active" id="lbl-1">Organization</div>
+    </div>
+    <div class="progress-line" id="line-1"></div>
+    <div class="progress-step">
+      <div class="progress-dot" id="dot-2">2</div>
+      <div class="progress-label" id="lbl-2">Compensation</div>
+    </div>
+    <div class="progress-line" id="line-2"></div>
+    <div class="progress-step">
+      <div class="progress-dot" id="dot-3">3</div>
+      <div class="progress-label" id="lbl-3">Turnover</div>
+    </div>
+  </div>
+
+  <!-- Step 1: Organization -->
+  <div class="form-step active" id="step-1">
+    <div class="form-step-heading">Your organization</div>
+    <div class="form-step-sub">A few basics to calibrate the analysis to your context.</div>
+
+    <div class="field">
+      <label for="f-industry">Industry</label>
+      <select id="f-industry">
+        <option value="">— Select industry —</option>
+        <option>Retail</option>
+        <option>Grocery / Food Retail</option>
+        <option>Healthcare</option>
+        <option>Logistics / Warehousing</option>
+        <option>Hospitality / Food Service</option>
+        <option>Manufacturing</option>
+        <option>Financial Services</option>
+        <option>Technology</option>
+        <option>Other</option>
+      </select>
+      <div class="field-error" id="err-industry">Please select an industry.</div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="f-headcount">Total employees</label>
+        <input type="number" id="f-headcount" min="1" max="500000" placeholder="e.g. 350" />
+        <div class="field-error" id="err-headcount">Please enter a valid headcount.</div>
+      </div>
+      <div class="field">
+        <label for="f-metro">Primary metro area</label>
+        <input type="text" id="f-metro" placeholder="e.g. Denver, CO" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Primary workforce type</label>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="workforce-type" id="wt-hourly" value="hourly" checked />
+          <label for="wt-hourly">Hourly / frontline</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="workforce-type" id="wt-salaried" value="salaried" />
+          <label for="wt-salaried">Salaried / professional</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="workforce-type" id="wt-mixed" value="mixed" />
+          <label for="wt-mixed">Mixed</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-nav">
+      <button class="btn-next" onclick="nextStep(1)">Next: Compensation →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Compensation -->
+  <div class="form-step" id="step-2">
+    <div class="form-step-heading">Your compensation</div>
+    <div class="form-step-sub">We'll use this to position your workforce on the benchmark curve and calculate cost-per-event.</div>
+
+    <div class="field">
+      <label for="f-annual-comp">Average annual compensation — primary workforce</label>
+      <input type="number" id="f-annual-comp" min="15000" max="500000" placeholder="e.g. 42000" />
+      <div class="field-hint">Include base pay. For hourly: hourly rate × avg weekly hours × 52. Benefits not required.</div>
+      <div class="field-error" id="err-annual-comp">Please enter average annual compensation (min $15,000).</div>
+    </div>
+
+    <div class="field">
+      <label for="f-hourly-display">Hourly equivalent</label>
+      <input type="text" id="f-hourly-display" readonly placeholder="Calculated from above" style="background: var(--panel-bg); color: var(--muted); cursor: default;" />
+      <div class="field-hint">Calculated at 2,080 hours/year (40 hrs/wk × 52 wks).</div>
+    </div>
+
+    <div class="field">
+      <label>Do you currently use compensation software or market survey data?</label>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" name="uses-comp-tools" id="ct-yes" value="yes" />
+          <label for="ct-yes">Yes (Mercer, PayFactors, etc.)</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" name="uses-comp-tools" id="ct-no" value="no" checked />
+          <label for="ct-no">No</label>
+        </div>
+      </div>
+      <div class="field-hint">Wage Tool builds on top of existing market data — not instead of it.</div>
+    </div>
+
+    <div class="form-nav">
+      <button class="btn-back" onclick="prevStep(2)">← Back</button>
+      <button class="btn-next" onclick="nextStep(2)">Next: Turnover →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Turnover -->
+  <div class="form-step" id="step-3">
+    <div class="form-step-heading">Your turnover</div>
+    <div class="form-step-sub">Enter either your annual turnover rate or the number of people you replaced last year — we'll calculate the other.</div>
+
+    <div class="field">
+      <label for="f-turnover-rate">Annual turnover rate (%)</label>
+      <input type="number" id="f-turnover-rate" min="1" max="200" step="1" placeholder="e.g. 38" />
+      <div class="field-hint">Percentage of workforce replaced in a year. Leave blank if entering separations below.</div>
+    </div>
+
+    <div class="field" style="text-align:center; color: var(--muted); font-size:0.85rem; margin: -0.5rem 0;">— or —</div>
+
+    <div class="field">
+      <label for="f-separations">People replaced last year (separations)</label>
+      <input type="number" id="f-separations" min="0" placeholder="e.g. 133" />
+      <div class="field-hint">Total exits — voluntary and involuntary — over the past 12 months.</div>
+      <div class="field-error" id="err-turnover">Please enter either a turnover rate or number of separations.</div>
+    </div>
+
+    <!-- Advanced cost inputs -->
+    <div class="advanced-toggle" id="advanced-toggle" onclick="toggleAdvanced()">
+      Advanced cost inputs <span style="font-size:0.75rem; font-weight:400; margin-left:0.35rem;">(optional)</span>
+      <span class="advanced-toggle-icon">▼</span>
+    </div>
+    <div class="advanced-body" id="advanced-body">
+      <div class="advanced-note">
+        These fields are optional. Leaving them blank uses the standard Cascio model.
+        Adding them surfaces costs that are typically invisible in HR budgets but significant in operations.
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-ot-hours">Overtime hours per vacancy</label>
+          <input type="number" id="f-ot-hours" min="0" max="500" step="1" placeholder="e.g. 40" />
+          <div class="field-hint">Total OT hours worked by other staff to cover one open position from departure to fill. Charged at 1.5× the average employee rate.</div>
+        </div>
+        <div class="field">
+          <label for="f-manager-hours">Manager hours per turnover event</label>
+          <input type="number" id="f-manager-hours" min="0" max="200" step="1" placeholder="e.g. 20" />
+          <div class="field-hint">Hours a manager spends on exit conversations, transition planning, onboarding supervision, and early coaching — per departure.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-manager-rate">Manager hourly loaded rate ($)</label>
+          <input type="number" id="f-manager-rate" min="0" max="500" step="1" placeholder="e.g. 45" />
+          <div class="field-hint">Total hourly cost (salary + benefits + overhead) for the manager time above. Leave blank to use 1.5× the average employee rate.</div>
+        </div>
+        <div class="field">
+          <label for="f-error-cost">Error / rework cost per new hire ($)</label>
+          <input type="number" id="f-error-cost" min="0" max="50000" step="100" placeholder="e.g. 1500" />
+          <div class="field-hint">Estimated cost of mistakes, waste, near-misses, or customer comps during the first 90 days per new hire. Particularly relevant in healthcare, food service, and manufacturing.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-nav">
+      <button class="btn-back" onclick="prevStep(3)">← Back</button>
+      <button class="btn-analyze" id="btn-analyze" onclick="submitAnalysis()">Run Analysis →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     RESULTS PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-results" class="page">
+
+  <!-- Print-only header — hidden on screen, shown when printing -->
+  <div id="print-header">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+      <div>
+        <div style="font-size:16pt; font-weight:800; letter-spacing:-0.02em;">Compensation ROI Analysis</div>
+        <div id="print-context" style="font-size:9pt; margin-top:3pt;"></div>
+      </div>
+      <div style="font-size:8pt; text-align:right; color:#555;">
+        <div id="print-date"></div>
+        <div>Confidential — prepared with Wage Tool</div>
+        <div>Data: BLS OEWS 2023, BLS JOLTS 2015–2025</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-header">
+    <div>
+      <div style="font-size:1.2rem; font-weight:800; color:var(--text); margin-bottom:0.2rem;">Your Compensation Analysis</div>
+      <div class="results-context" id="res-context">—</div>
+    </div>
+    <div style="display:flex; gap:0.6rem; align-items:center;">
+      <button class="results-export-btn" onclick="exportSummary()">Export PDF</button>
+      <button class="results-edit-btn" onclick="showPage('form')">← Edit inputs</button>
+    </div>
+  </div>
+
+  <!-- Headline cost -->
+  <div class="results-headline">
+    <div class="results-eyebrow">Estimated Annual Turnover Cost</div>
+    <div class="results-big-number" id="res-total-cost">—</div>
+    <div class="results-big-sub" id="res-total-sub">—</div>
+    <div class="results-stats-row">
+      <div class="results-stat">
+        <div class="results-stat-val" id="res-stat-rate">—</div>
+        <div class="results-stat-label">Your turnover rate</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-val" id="res-stat-events">—</div>
+        <div class="results-stat-label">Replacement events/yr</div>
+      </div>
+      <div class="results-stat">
+        <div class="results-stat-val" id="res-stat-cpe">—</div>
+        <div class="results-stat-label">Cost per event</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cost breakdown chart -->
+  <div class="results-section">
+    <div class="results-section-title">Where the Cost Lives — Annual Breakdown by Component</div>
+    <div id="chart-breakdown" style="min-height:220px; max-height:420px;"></div>
+  </div>
+
+  <!-- Benchmark scatter -->
+  <div class="results-section">
+    <div class="results-section-title">Your Position vs. Benchmark</div>
+    <div id="chart-scatter" style="min-height:240px;"></div>
+    <div class="benchmark-context" id="res-benchmark-note">—</div>
+  </div>
+
+  <!-- Salary Recommendations -->
+  <div class="results-section">
+    <div class="results-section-title">Compensation Recommendation</div>
+    <div id="recommendations-container"></div>
+    <div style="font-size:0.75rem; color:var(--muted); margin-top:0.85rem; line-height:1.55;">
+      Targets derived from BLS JOLTS industry separation benchmarks. Total return includes
+      turnover cost savings and productivity recovery. Wage cost = comp increase × headcount.
+    </div>
+  </div>
+
+  <!-- Investment vs. savings comparison table -->
+  <div class="results-section">
+    <div class="results-section-title">Wage Investment vs. Turnover Savings</div>
+    <div id="comp-table-mode-toggle"></div>
+    <div style="overflow-x:auto;">
+      <table class="scenarios-table" id="comparison-table">
+        <thead>
+          <tr id="comparison-head"></tr>
+        </thead>
+        <tbody id="comparison-tbody"></tbody>
+      </table>
+    </div>
+    <div style="font-size:0.75rem; color:var(--muted); margin-top:0.85rem; line-height:1.55;" id="comparison-footnote"></div>
+  </div>
+
+  <!-- Phased compensation strategy -->
+  <div class="results-section" id="phased-section" style="display:none">
+    <div class="results-section-title">Phased Compensation Strategy</div>
+    <p style="font-size:0.83rem;color:var(--muted);margin:0 0 0.75rem;line-height:1.55" id="phased-intro"></p>
+    <div class="phased-model-grid" id="phased-model-cards"></div>
+    <div style="overflow-x:auto;margin-top:1.25rem">
+      <table class="scenarios-table" id="phased-table" style="min-width:580px"></table>
+    </div>
+    <div id="phased-instructions-container" style="margin-top:1.25rem"></div>
+    <div style="text-align:center;padding:1.1rem 0 0.5rem" id="phased-cta-area"></div>
+  </div>
+
+  <!-- Methodology -->
+  <div class="results-section">
+    <button class="method-toggle" onclick="toggleMethodology()">
+      <span class="method-toggle-label">Methodology &amp; Assumptions</span>
+      <span class="method-chevron" id="method-chevron">▼</span>
+    </button>
+    <div class="method-body" id="method-body">
+      <div id="method-rows-container"></div>
+      <div class="method-assumption" id="method-assumption-text">—</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     EXPERIMENT DASHBOARD PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-experiments" class="page">
+
+  <!-- Empty state — shown when no experiment is loaded -->
+  <div id="exp-empty-state">
+    <div class="exp-empty">
+      <div class="exp-empty-icon">&#x1F4CA;</div>
+      <div class="exp-empty-heading">No experiment loaded</div>
+      <p class="exp-empty-sub">Run a compensation analysis, then click "Start Tracking" at the bottom of your results to save a baseline and begin monitoring. You'll get a shareable link for your CFO.</p>
+      <button class="landing-cta" style="font-size:0.9rem;padding:0.7rem 1.75rem;" onclick="showPage('form')">Run an analysis →</button>
+    </div>
+  </div>
+
+  <!-- Dashboard — shown when an experiment is active -->
+  <div id="exp-dashboard" style="display:none"></div>
+
+</div>
+
+<!-- Start Tracking modal -->
+<div class="modal-overlay" id="modal-start-tracking">
+  <div class="modal">
+    <div class="modal-heading">Start Tracking This Experiment</div>
+    <p class="modal-sub">We'll save a snapshot of your baseline and target. Add periodic check-ins to track actual vs. projected turnover and share progress with your team.</p>
+    <div class="field" style="margin-bottom:1rem;">
+      <label for="exp-label-input" style="font-size:0.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:0.4rem;">
+        Experiment name <span style="font-weight:400;color:var(--muted)">(optional)</span>
+      </label>
+      <input type="text" id="exp-label-input" placeholder="e.g. Q3 Retail Wage Initiative"
+        style="width:100%;padding:0.6rem 0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-size:0.95rem;outline:none;font-family:inherit;" />
+    </div>
+    <div class="modal-summary-box" id="exp-confirm-summary"></div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('modal-start-tracking')">Cancel</button>
+      <button class="modal-confirm" id="exp-confirm-btn" onclick="confirmStartTracking()">Start Tracking →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Check-in modal -->
+<div class="modal-overlay" id="modal-checkin">
+  <div class="modal">
+    <div class="modal-heading">Add a Check-in</div>
+    <p class="modal-sub">Record current metrics to compare actual progress against the projection.</p>
+    <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+      <div class="field" style="margin-bottom:0;">
+        <label for="ci-headcount" style="display:block;font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;">Current headcount</label>
+        <input type="number" id="ci-headcount" min="1"
+          style="width:100%;padding:0.6rem 0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-size:0.95rem;outline:none;font-family:inherit;" />
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="ci-separations" style="display:block;font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;">Separations since start</label>
+        <input type="number" id="ci-separations" min="0"
+          style="width:100%;padding:0.6rem 0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-size:0.95rem;outline:none;font-family:inherit;" />
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:1rem;">
+      <label for="ci-comp" style="display:block;font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;">Current avg annual comp ($)</label>
+      <input type="number" id="ci-comp" min="15000"
+        style="width:100%;padding:0.6rem 0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-size:0.95rem;outline:none;font-family:inherit;" />
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="ci-notes" style="display:block;font-size:0.85rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;">
+        Notes <span style="font-weight:400;color:var(--muted)">(optional)</span>
+      </label>
+      <input type="text" id="ci-notes" placeholder="e.g. Phase 1 hiring rate effective 2026-06-01"
+        style="width:100%;padding:0.6rem 0.85rem;border:1px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);font-size:0.95rem;outline:none;font-family:inherit;" />
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('modal-checkin')">Cancel</button>
+      <button class="modal-confirm" id="ci-submit-btn" onclick="submitCheckin()">Save Check-in</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     BENCHMARK DATA PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-benchmark" class="page">
+
+  <div class="sticky-slider-wrapper">
+    <div class="page-compact-header">
+      <span class="eyebrow">Benchmark Data</span>
+      <h1>Costco &amp; Walmart — Pay vs. Performance (2005–2025)</h1>
+    </div>
+    <div class="slider-card">
+      <div class="slider-label">
+        <span>Hourly Pay</span>
+        <span id="pay-display">$15.00 / hr</span>
+      </div>
+      <input type="range" id="pay-slider" min="10" max="50" step="0.25" value="15" />
+      <div class="slider-hint">Annual equivalent: <span id="annual-display">$31,200</span> &nbsp;·&nbsp; range $10–$50/hr</div>
+      <div class="state-selector-row">
+        <label class="state-label" for="state-select">State</label>
+        <select id="state-select">
+          <option value="">— select a state —</option>
+          <option>Alabama</option><option>Alaska</option><option>Arizona</option>
+          <option>Arkansas</option><option>California</option><option>Colorado</option>
+          <option>Connecticut</option><option>Delaware</option><option>District of Columbia</option>
+          <option>Florida</option><option>Georgia</option><option>Hawaii</option>
+          <option>Idaho</option><option>Illinois</option><option>Indiana</option>
+          <option>Iowa</option><option>Kansas</option><option>Kentucky</option>
+          <option>Louisiana</option><option>Maine</option><option>Maryland</option>
+          <option>Massachusetts</option><option>Michigan</option><option>Minnesota</option>
+          <option>Mississippi</option><option>Missouri</option><option>Montana</option>
+          <option>Nebraska</option><option>Nevada</option><option>New Hampshire</option>
+          <option>New Jersey</option><option>New Mexico</option><option>New York</option>
+          <option>North Carolina</option><option>North Dakota</option><option>Ohio</option>
+          <option>Oklahoma</option><option>Oregon</option><option>Pennsylvania</option>
+          <option>Rhode Island</option><option>South Carolina</option><option>South Dakota</option>
+          <option>Tennessee</option><option>Texas</option><option>Utah</option>
+          <option>Vermont</option><option>Virginia</option><option>Washington</option>
+          <option>West Virginia</option><option>Wisconsin</option><option>Wyoming</option>
+        </select>
+        <span class="living-wage-tag" id="living-wage-tag"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gauges-featured">
+    <div class="gauge-card featured">
+      <div id="gauge-op-income" class="gauge-plot"></div>
+      <div class="gauge-context">Higher is better. Operating income per employee — Costco ~$30K, Walmart ~$14K (2025$).</div>
+    </div>
+    <div class="gauge-card featured">
+      <div id="gauge-turnover-cost" class="gauge-plot"></div>
+      <div class="gauge-context">Lower is better. Annual workforce replacement cost — Cascio formula at reference headcount.</div>
+    </div>
+  </div>
+
+  <div class="gauges-grid">
+    <div class="gauge-card">
+      <div id="gauge-turnover" class="gauge-plot"></div>
+      <div class="gauge-context">Lower is better. Industry average retail turnover ~40–60% annually.</div>
+    </div>
+    <div class="gauge-card">
+      <div id="gauge-shrinkage" class="gauge-plot"></div>
+      <div class="gauge-context">Lower is better. NRF reports retail shrinkage averaging ~1.4–1.7% of sales.</div>
+    </div>
+    <div class="gauge-card">
+      <div id="gauge-revenue" class="gauge-plot"></div>
+      <div class="gauge-context">Higher is better. Costco ~$800K per employee; industry average ~$300K.</div>
+    </div>
+  </div>
+
+  <div class="report-card">
+    <div class="report-header">
+      <span class="report-title">Benchmark Report</span>
+      <span class="report-pay-label" id="report-pay-label">At <span>$15.00/hr</span> · $31,200/year</span>
+    </div>
+    <div class="report-row">
+      <div class="report-row-left">
+        <span class="report-metric-name">Operating Income per Employee</span>
+        <span class="report-benchmark">Costco ~$30K · Walmart ~$14K</span>
+      </div>
+      <span class="report-value" id="rpt-oi">—</span>
+      <span class="report-signal" id="rpt-oi-sig">—</span>
+    </div>
+    <div class="report-row">
+      <div class="report-row-left">
+        <span class="report-metric-name">Total Turnover Cost</span>
+        <span class="report-benchmark">Cascio formula · reference headcount ~796K (mean of dataset)</span>
+      </div>
+      <span class="report-value" id="rpt-tc">—</span>
+      <span class="report-signal" id="rpt-tc-sig">—</span>
+    </div>
+    <div class="report-row">
+      <div class="report-row-left">
+        <span class="report-metric-name">Annual Turnover Rate</span>
+        <span class="report-benchmark">Industry avg: 40–60%</span>
+      </div>
+      <span class="report-value" id="rpt-turnover">—</span>
+      <span class="report-signal" id="rpt-turnover-sig">—</span>
+    </div>
+    <div class="report-row">
+      <div class="report-row-left">
+        <span class="report-metric-name">Inventory Shrinkage</span>
+        <span class="report-benchmark">Industry avg: 1.4–1.7% of sales</span>
+      </div>
+      <span class="report-value" id="rpt-shrinkage">—</span>
+      <span class="report-signal" id="rpt-shrinkage-sig">—</span>
+    </div>
+    <div class="report-row">
+      <div class="report-row-left">
+        <span class="report-metric-name">Revenue per Employee</span>
+        <span class="report-benchmark">Costco ~$800K · Walmart ~$300K</span>
+      </div>
+      <span class="report-value" id="rpt-revenue">—</span>
+      <span class="report-signal" id="rpt-revenue-sig">—</span>
+    </div>
+    <div class="report-row" id="living-wage-row" style="display:none">
+      <div class="report-row-left">
+        <span class="report-metric-name">Living Wage — <span id="rpt-lw-state"></span></span>
+        <span class="report-benchmark">MIT Living Wage Calculator · Single adult, no children (2026)</span>
+      </div>
+      <span class="report-value" id="rpt-lw">—</span>
+      <span class="report-signal" id="rpt-lw-sig">—</span>
+    </div>
+  </div>
+
+  <div class="source-note">
+    Regressions fit on Costco, Sam's Club, and Walmart data (2005–2025).<br>
+    Sources: SEC EDGAR XBRL, BLS JOLTS, NRF National Retail Security Survey, Cascio (2006).<br>
+    Living wage data: MIT Living Wage Calculator (livingwage.mit.edu), single adult, no children, 2026.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ABOUT PAGE
+════════════════════════════════════════════════════════ -->
+<div id="page-about" class="page">
+
+  <div class="about-hero">
+    <div class="about-eyebrow">The Investment Thesis</div>
+    <h1>Payroll is an investment. Not a cost to minimize.</h1>
+    <p class="about-tagline">
+      The data is clear: companies that pay market-competitive wages and pay profit-optimizing wages
+      are not necessarily the same. Wage Tool exists to find the difference.
+    </p>
+  </div>
+
+  <hr class="about-rule" />
+
+  <div class="about-cards">
+    <div class="about-card">
+      <div class="about-card-icon">&#x1F4C8;</div>
+      <h2>The ROI Gap</h2>
+      <p>Market data tells you what the market pays for a role. It does not tell you what return you get for paying $96K vs. $107K. That gap — between market rate and profit-optimizing rate — is entirely unaddressed by current tools.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">&#x1F4B0;</div>
+      <h2>The Business Case</h2>
+      <p>When Costco pays its workers roughly 70% more than industry competitors, it earns over twice the revenue per employee and a fraction of the turnover costs. Treating workers well isn't charity — it's financially verifiable strategy.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">&#x1F4CA;</div>
+      <h2>The Missing Layer</h2>
+      <p>You have Mercer. You have PayFactors. You have ERI. Wage Tool is not a replacement for any of them. It is the next analytical step that makes those investments more valuable — the layer that translates market data into investment decisions.</p>
+    </div>
+    <div class="about-card">
+      <div class="about-card-icon">&#x1F91D;</div>
+      <h2>Defensible to Finance</h2>
+      <p>Every number the tool produces comes with a line-item methodology. The CFO can challenge any assumption. That transparency is intentional: a recommendation that can't survive scrutiny isn't a recommendation.</p>
+    </div>
+  </div>
+
+  <hr class="about-rule" />
+
+  <div class="about-section">
+    <div class="about-section-label">The Problem</div>
+    <h2>Compensation decisions lack an ROI framework</h2>
+    <p>The most common reason compensation work breaks down is that executives treat payroll as a cost line rather than a capital allocation decision. Most CFOs understand that high turnover is expensive. What they lack is a fully loaded number they can trust — one that shows the methodology, fits within their financial framework, and gives them a basis to approve investment rather than just cuts.</p>
+    <div class="about-pullquote">
+      <p>"Market data tells you what the market pays for a job. It does not tell you what return you get for paying $96K vs. $107K for the same role. That ROI gap is entirely unaddressed by current comp tools." — Compensation SME interview, 2026</p>
+    </div>
+    <p>The merit matrix — the primary artifact most compensation teams produce — consumes enormous effort and produces increases too small to meaningfully change behavior. The data exists to do better. Wage Tool is built to use it.</p>
+  </div>
+
+  <hr class="about-rule" style="margin-top: 2.5rem;" />
+
+  <div class="about-section" style="margin-bottom: 2rem;">
+    <div class="about-section-label">About the Model</div>
+    <h2>Built on public data, designed for your data</h2>
+    <p>The benchmark regressions in the Benchmark Data view are derived from publicly available SEC EDGAR filings for Costco and Walmart (2005–2025), Bureau of Labor Statistics JOLTS retail separations data, and the National Retail Federation's National Retail Security Survey.</p>
+    <p>The Analyze tool uses your uploaded data as the primary input and the public benchmark as context — showing where your organization sits relative to the curve, not just where the curve sits in the abstract.</p>
+  </div>
+
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────────
+// Living wage data (MIT Living Wage Calculator, 2026 — single adult, no children)
+// ──────────────────────────────────────────────────────────────────────────
+const STATE_ABBR = {
+  AL:"Alabama", AK:"Alaska", AZ:"Arizona", AR:"Arkansas", CA:"California",
+  CO:"Colorado", CT:"Connecticut", DE:"Delaware", DC:"District of Columbia",
+  FL:"Florida", GA:"Georgia", HI:"Hawaii", ID:"Idaho", IL:"Illinois",
+  IN:"Indiana", IA:"Iowa", KS:"Kansas", KY:"Kentucky", LA:"Louisiana",
+  ME:"Maine", MD:"Maryland", MA:"Massachusetts", MI:"Michigan", MN:"Minnesota",
+  MS:"Mississippi", MO:"Missouri", MT:"Montana", NE:"Nebraska", NV:"Nevada",
+  NH:"New Hampshire", NJ:"New Jersey", NM:"New Mexico", NY:"New York",
+  NC:"North Carolina", ND:"North Dakota", OH:"Ohio", OK:"Oklahoma", OR:"Oregon",
+  PA:"Pennsylvania", RI:"Rhode Island", SC:"South Carolina", SD:"South Dakota",
+  TN:"Tennessee", TX:"Texas", UT:"Utah", VT:"Vermont", VA:"Virginia",
+  WA:"Washington", WV:"West Virginia", WI:"Wisconsin", WY:"Wyoming",
+};
+
+const LIVING_WAGES = {
+  "Alabama": 21.06, "Alaska": 24.98, "Arizona": 24.47, "Arkansas": 20.01,
+  "California": 30.48, "Colorado": 26.00, "Connecticut": 26.05, "Delaware": 23.79,
+  "District of Columbia": 26.72, "Florida": 24.09, "Georgia": 24.21, "Hawaii": 31.01,
+  "Idaho": 23.60, "Illinois": 24.42, "Indiana": 21.79, "Iowa": 21.29,
+  "Kansas": 21.63, "Kentucky": 20.21, "Louisiana": 20.37, "Maine": 24.74,
+  "Maryland": 25.94, "Massachusetts": 30.58, "Michigan": 22.07, "Minnesota": 23.31,
+  "Mississippi": 20.69, "Missouri": 21.27, "Montana": 24.23, "Nebraska": 21.75,
+  "Nevada": 24.16, "New Hampshire": 25.77, "New Jersey": 27.35, "New Mexico": 21.93,
+  "New York": 29.89, "North Carolina": 22.47, "North Dakota": 20.61, "Ohio": 21.00,
+  "Oklahoma": 20.73, "Oregon": 26.46, "Pennsylvania": 23.32, "Rhode Island": 25.01,
+  "South Carolina": 22.34, "South Dakota": 20.53, "Tennessee": 21.61, "Texas": 21.77,
+  "Utah": 24.71, "Vermont": 24.92, "Virginia": 25.72, "Washington": 26.59,
+  "West Virginia": 19.53, "Wisconsin": 21.88, "Wyoming": 21.45,
+};
+
+// ──────────────────────────────────────────────────────────────────────────
+// App state
+// ──────────────────────────────────────────────────────────────────────────
+const appState = {
+  darkMode: false,
+  activePage: "landing",
+  hourlyPay: 15.0,
+  selectedState: "",
+  lastResult: null,   // stored by renderResults() for use by exportSummary()
+};
+
+// ──────────────────────────────────────────────────────────────────────────
+// Page navigation
+// ──────────────────────────────────────────────────────────────────────────
+function showPage(id) {
+  appState.activePage = id;
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.toggle("active", p.id === `page-${id}`);
+  });
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === id);
+  });
+  if (id === "benchmark") loadGauges();
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => showPage(btn.dataset.page));
+});
+
+// ──────────────────────────────────────────────────────────────────────────
+// Dark mode
+// ──────────────────────────────────────────────────────────────────────────
+const darkBtn = document.getElementById("dark-btn");
+darkBtn.addEventListener("click", () => {
+  appState.darkMode = !appState.darkMode;
+  document.body.classList.toggle("dark-mode", appState.darkMode);
+  darkBtn.textContent = appState.darkMode ? "☾" : "☀";
+  if (appState.activePage === "benchmark") loadGauges();
+});
+
+// ──────────────────────────────────────────────────────────────────────────
+// Form — step navigation
+// ──────────────────────────────────────────────────────────────────────────
+let currentStep = 1;
+
+function updateProgress(step) {
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    const lbl = document.getElementById(`lbl-${i}`);
+    dot.className = "progress-dot" + (i < step ? " done" : i === step ? " active" : "");
+    lbl.className = "progress-label" + (i === step ? " active" : "");
+  }
+  for (let i = 1; i <= 2; i++) {
+    document.getElementById(`line-${i}`).className = "progress-line" + (i < step ? " done" : "");
+  }
+}
+
+function nextStep(from) {
+  if (!validateStep(from)) return;
+  currentStep = from + 1;
+  document.getElementById(`step-${from}`).classList.remove("active");
+  document.getElementById(`step-${currentStep}`).classList.add("active");
+  updateProgress(currentStep);
+  window.scrollTo(0, 0);
+}
+
+function prevStep(from) {
+  currentStep = from - 1;
+  document.getElementById(`step-${from}`).classList.remove("active");
+  document.getElementById(`step-${currentStep}`).classList.add("active");
+  updateProgress(currentStep);
+  window.scrollTo(0, 0);
+}
+
+function validateStep(step) {
+  let ok = true;
+
+  if (step === 1) {
+    const industry = document.getElementById("f-industry").value;
+    const headcount = parseInt(document.getElementById("f-headcount").value);
+    const errI = document.getElementById("err-industry");
+    const errH = document.getElementById("err-headcount");
+    errI.style.display = industry ? "none" : "block";
+    errH.style.display = (headcount > 0) ? "none" : "block";
+    if (!industry || !(headcount > 0)) ok = false;
+  }
+
+  if (step === 2) {
+    const comp = parseFloat(document.getElementById("f-annual-comp").value);
+    const err = document.getElementById("err-annual-comp");
+    err.style.display = (comp >= 15000) ? "none" : "block";
+    if (!(comp >= 15000)) ok = false;
+  }
+
+  return ok;
+}
+
+// Live hourly display
+document.getElementById("f-annual-comp").addEventListener("input", function() {
+  const val = parseFloat(this.value);
+  const hourly = document.getElementById("f-hourly-display");
+  if (val >= 15000) {
+    hourly.value = `$${(val / 2080).toFixed(2)} / hr`;
+  } else {
+    hourly.value = "";
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────
+// CSV Upload
+// ──────────────────────────────────────────────────────────────────────────
+let _csvRows = [], _csvHeaders = [];
+
+(function setupCSV() {
+  const dropZone = document.getElementById("csv-drop-zone");
+  const fileInput = document.getElementById("csv-file-input");
+
+  dropZone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", e => { if (e.target.files[0]) _loadFile(e.target.files[0]); });
+
+  dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-active"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-active"));
+  dropZone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropZone.classList.remove("drag-active");
+    if (e.dataTransfer.files[0]) _loadFile(e.dataTransfer.files[0]);
+  });
+
+  document.getElementById("csv-col-comp").addEventListener("change", _updatePreview);
+  document.getElementById("csv-is-hourly").addEventListener("change", _updatePreview);
+  document.getElementById("csv-col-status").addEventListener("change", function() {
+    const show = this.value !== "-1";
+    document.getElementById("csv-term-value-row").style.display = show ? "block" : "none";
+    if (show) _detectTermValue(parseInt(this.value));
+    _updatePreview();
+  });
+  document.getElementById("csv-term-value").addEventListener("input", _updatePreview);
+})();
+
+function _loadFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => _processText(e.target.result);
+  reader.readAsText(file);
+}
+
+function _parseCSVLine(line) {
+  const result = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') { inQ = !inQ; }
+    else if (line[i] === ',' && !inQ) { result.push(cur.trim()); cur = ""; }
+    else { cur += line[i]; }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function _parseComp(str) {
+  return parseFloat(str.replace(/[$,\s]/g, ""));
+}
+
+function _detectCompCol(headers) {
+  const kw = ['salary', 'comp', 'pay', 'wage', 'rate', 'earn', 'income', 'annual', 'base'];
+  let best = 0, bestScore = -1;
+  headers.forEach((h, i) => {
+    const score = kw.filter(k => h.toLowerCase().includes(k)).length;
+    if (score > bestScore) { bestScore = score; best = i; }
+  });
+  return best;
+}
+
+function _detectStatusCol(headers) {
+  const kw = ['status', 'employ', 'active', 'term', 'type', 'current'];
+  for (let i = 0; i < headers.length; i++) {
+    if (kw.some(k => headers[i].toLowerCase().includes(k))) return i;
+  }
+  return -1;
+}
+
+function _detectTermValue(colIdx) {
+  const termKw = ['terminated', 'term', 'inactive', 'separated', 'resigned', 'left', 'no', 'false', '0'];
+  const counts = {};
+  _csvRows.forEach(row => {
+    const v = (row[colIdx] || '').trim();
+    counts[v] = (counts[v] || 0) + 1;
+  });
+  for (const [val] of Object.entries(counts)) {
+    if (termKw.some(k => val.toLowerCase().includes(k))) {
+      document.getElementById("csv-term-value").value = val;
+      break;
+    }
+  }
+}
+
+function _processText(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) { alert("CSV must have a header row and at least one data row."); return; }
+
+  _csvHeaders = _parseCSVLine(lines[0]);
+  _csvRows = lines.slice(1).map(l => _parseCSVLine(l));
+
+  const compSel = document.getElementById("csv-col-comp");
+  const statusSel = document.getElementById("csv-col-status");
+  compSel.innerHTML = "";
+  statusSel.innerHTML = '<option value="-1">— None —</option>';
+
+  _csvHeaders.forEach((h, i) => {
+    compSel.innerHTML += `<option value="${i}">${h}</option>`;
+    statusSel.innerHTML += `<option value="${i}">${h}</option>`;
+  });
+
+  compSel.value = _detectCompCol(_csvHeaders);
+
+  const statusIdx = _detectStatusCol(_csvHeaders);
+  if (statusIdx >= 0) {
+    statusSel.value = statusIdx;
+    document.getElementById("csv-term-value-row").style.display = "block";
+    _detectTermValue(statusIdx);
+  }
+
+  document.getElementById("csv-drop-zone").style.display = "none";
+  document.getElementById("csv-mapper").style.display = "block";
+  _updatePreview();
+}
+
+function _computeStats() {
+  const compIdx = parseInt(document.getElementById("csv-col-comp").value);
+  const isHourly = document.getElementById("csv-is-hourly").checked;
+  const statusIdx = parseInt(document.getElementById("csv-col-status").value);
+  const termVal = document.getElementById("csv-term-value").value.trim().toLowerCase();
+  const hasStatus = statusIdx >= 0 && termVal;
+
+  let activeComps = [], separations = 0;
+  _csvRows.forEach(row => {
+    const raw = (row[compIdx] || "").trim();
+    const val = _parseComp(raw);
+    if (isNaN(val) || val <= 0) return;
+    const annual = isHourly ? val * 2080 : val;
+    if (hasStatus) {
+      const status = (row[statusIdx] || "").trim().toLowerCase();
+      if (status === termVal || status.includes(termVal)) { separations++; return; }
+    }
+    activeComps.push(annual);
+  });
+
+  if (activeComps.length === 0) return null;
+  const avg = Math.round(activeComps.reduce((a, b) => a + b, 0) / activeComps.length);
+  return { headcount: activeComps.length, avgComp: avg, separations: hasStatus ? separations : null };
+}
+
+function _updatePreview() {
+  const stats = _computeStats();
+  const el = document.getElementById("csv-preview-stats");
+  if (!stats) { el.style.display = "none"; return; }
+  const hr = `$${(stats.avgComp / 2080).toFixed(2)}/hr`;
+  let html = `<strong>${stats.headcount.toLocaleString()}</strong> employees &nbsp;·&nbsp; avg <strong>${fmt$(stats.avgComp)}/yr</strong> (${hr})`;
+  if (stats.separations !== null) {
+    const rate = (stats.separations / stats.headcount * 100).toFixed(1);
+    html += ` &nbsp;·&nbsp; <strong>${stats.separations}</strong> separations (${rate}% rate)`;
+  }
+  el.innerHTML = html;
+  el.style.display = "block";
+}
+
+function applyCSV() {
+  const stats = _computeStats();
+  if (!stats) { alert("Could not compute statistics. Please check your column selection."); return; }
+
+  document.getElementById("f-headcount").value = stats.headcount;
+  document.getElementById("f-annual-comp").value = stats.avgComp;
+  document.getElementById("f-annual-comp").dispatchEvent(new Event("input"));
+  if (stats.separations !== null) {
+    document.getElementById("f-separations").value = stats.separations;
+  }
+
+  document.getElementById("csv-mapper").style.display = "none";
+  const hr = `$${(stats.avgComp / 2080).toFixed(2)}/hr`;
+  let text = `Loaded from CSV — ${stats.headcount.toLocaleString()} employees · avg ${fmt$(stats.avgComp)}/yr (${hr})`;
+  if (stats.separations !== null) text += ` · ${stats.separations} separations`;
+  document.getElementById("csv-applied-text").textContent = text;
+  document.getElementById("csv-applied").style.display = "flex";
+}
+
+function clearCSV() {
+  _csvRows = []; _csvHeaders = [];
+  document.getElementById("csv-file-input").value = "";
+  document.getElementById("csv-drop-zone").style.display = "";
+  document.getElementById("csv-mapper").style.display = "none";
+  document.getElementById("csv-applied").style.display = "none";
+  document.getElementById("csv-preview-stats").style.display = "none";
+  document.getElementById("csv-term-value-row").style.display = "none";
+  document.getElementById("csv-term-value").value = "";
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Advanced cost inputs toggle
+// ──────────────────────────────────────────────────────────────────────────
+function toggleAdvanced() {
+  const toggle = document.getElementById("advanced-toggle");
+  const body   = document.getElementById("advanced-body");
+  const isOpen = body.classList.contains("open");
+  body.classList.toggle("open", !isOpen);
+  toggle.classList.toggle("open", !isOpen);
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Submit analysis
+// ──────────────────────────────────────────────────────────────────────────
+async function submitAnalysis() {
+  const rateRaw = parseFloat(document.getElementById("f-turnover-rate").value);
+  const sepsRaw = parseInt(document.getElementById("f-separations").value);
+  const errEl = document.getElementById("err-turnover");
+
+  const hasRate = !isNaN(rateRaw) && rateRaw > 0;
+  const hasSeps = !isNaN(sepsRaw) && sepsRaw >= 0;
+
+  if (!hasRate && !hasSeps) {
+    errEl.style.display = "block";
+    return;
+  }
+  errEl.style.display = "none";
+
+  const btn = document.getElementById("btn-analyze");
+  btn.disabled = true;
+  btn.textContent = "Analyzing…";
+
+  const _n = (id) => { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; };
+
+  const payload = {
+    industry: document.getElementById("f-industry").value,
+    headcount: parseInt(document.getElementById("f-headcount").value),
+    avg_annual_comp: parseFloat(document.getElementById("f-annual-comp").value),
+    metro: document.getElementById("f-metro").value,
+    uses_comp_tools: document.querySelector('input[name="uses-comp-tools"]:checked').value === "yes",
+    dark_mode: appState.darkMode ? "dark" : "light",
+    overtime_hours_per_vacancy: _n("f-ot-hours"),
+    manager_hours_per_event:    _n("f-manager-hours"),
+    manager_hourly_rate:        _n("f-manager-rate"),
+    error_cost_per_new_hire:    _n("f-error-cost"),
+  };
+
+  if (hasRate) payload.turnover_rate = rateRaw / 100;
+  else payload.separations = sepsRaw;
+
+  appState.selectedState = stateFromMetro(document.getElementById("f-metro").value) || "";
+
+  try {
+    const resp = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    renderResults(data);
+    showPage("results");
+  } catch (e) {
+    console.error("Analysis failed:", e);
+    alert("Analysis failed. Please check that the server is running.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Run Analysis →";
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Render results
+// ──────────────────────────────────────────────────────────────────────────
+function fmt$(n) {
+  if (Math.abs(n) >= 1e6) return "$" + (n / 1e6).toFixed(1) + "M";
+  if (Math.abs(n) >= 1e3) return "$" + Math.round(n / 1000) + "K";
+  return "$" + Math.round(n).toLocaleString();
+}
+
+function fmtFull$(n) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+}
+
+function renderResults(data) {
+  appState.lastResult = data;
+  const metro = data.metro ? ` · ${data.metro}` : "";
+  const comp = data.uses_comp_tools ? " · Uses existing market data" : "";
+  document.getElementById("res-context").textContent =
+    `${data.industry} · ${data.headcount.toLocaleString()} employees${metro} · $${(data.avg_annual_comp / 1000).toFixed(0)}K avg comp${comp}`;
+
+  // Headline
+  document.getElementById("res-total-cost").textContent = fmt$(data.total_annual_cost);
+  document.getElementById("res-total-sub").textContent =
+    `${data.annual_events.toLocaleString()} replacement events × ${fmt$(data.components.total_per_event)} per event (${data.components.replacement_pct}% of annual comp)`;
+  document.getElementById("res-stat-rate").textContent = data.turnover_rate_pct + "%";
+  document.getElementById("res-stat-events").textContent = data.annual_events.toLocaleString();
+  document.getElementById("res-stat-cpe").textContent = fmt$(data.components.total_per_event);
+
+  // Charts
+  const breakdown = data.charts.breakdown;
+  Plotly.react("chart-breakdown", breakdown.data, breakdown.layout, { responsive: true, displayModeBar: false });
+
+  const scatter = data.charts.scatter;
+  Plotly.react("chart-scatter", scatter.data, scatter.layout, { responsive: true, displayModeBar: false });
+
+  // Benchmark context text
+  const diff = data.turnover_rate_pct - data.benchmark_turnover_pct;
+  const abovBelow = diff > 0 ? "above" : "below";
+  document.getElementById("res-benchmark-note").textContent =
+    `At $${(data.avg_annual_comp / 1000).toFixed(0)}K average annual compensation, the benchmark predicts ${data.benchmark_turnover_pct}% annual turnover. ` +
+    `Your reported rate of ${data.turnover_rate_pct}% is ${Math.abs(diff).toFixed(1)} points ${abovBelow} the benchmark curve. ` +
+    `Benchmark derived from Costco/Walmart public financial data, 2005–2025.`;
+
+  // Recommendation cards
+  const recContainer = document.getElementById("recommendations-container");
+  if (data.recommendations && data.recommendations.length) {
+    recContainer.innerHTML = `<div class="rec-grid">${data.recommendations.map(r => {
+      const netColor = r.net_benefit >= 0 ? "var(--good)" : "var(--bad)";
+      const netSign  = r.net_benefit >= 0 ? "+" : "−";
+
+      if (r.already_there) {
+        // Show the value of the current comp position vs. slipping to this target.
+        // This is not a recommendation to act — it's the annual advantage being generated.
+        return `
+          <div class="rec-card">
+            <div class="rec-card-label">${r.label} <span class="rec-already">✓ Already achieving</span></div>
+            <div class="rec-card-comp">${fmtFull$(r.recommended_comp)}/yr</div>
+            <div class="rec-card-hourly">$${r.recommended_hourly}/hr · your rate is already below ${r.target_turnover_pct}%</div>
+            <div style="font-size:0.72rem;color:var(--muted);margin:0.4rem 0 0.5rem;line-height:1.4;">
+              Annual advantage your current compensation generates vs. a company at this target:
+            </div>
+            <div class="rec-card-row"><span>Fewer turnover events</span><span style="color:var(--good)">${fmtFull$(r.turnover_savings)}</span></div>
+            <div class="rec-card-row"><span>Higher workforce productivity</span><span style="color:var(--good)">${fmtFull$(r.productivity_gain)}</span></div>
+            <div class="rec-card-net">
+              <span>Total annual advantage</span>
+              <span style="color:var(--good)">+${fmtFull$(r.total_return)}</span>
+            </div>
+          </div>`;
+      }
+
+      const wageRow = r.wage_cost < 0
+        ? `<div class="rec-card-row"><span>Hiring wage savings</span><span style="color:var(--good)">+${fmtFull$(Math.abs(r.wage_cost))}</span></div>`
+        : `<div class="rec-card-row"><span>Net hiring wage increase</span><span style="color:var(--bad)">−${fmtFull$(r.wage_cost)}</span></div>`;
+
+      return `
+        <div class="rec-card">
+          <div class="rec-card-label">${r.label}</div>
+          <div class="rec-card-comp">${fmtFull$(r.recommended_comp)}/yr</div>
+          <div class="rec-card-hourly">$${r.recommended_hourly}/hr · target ${r.target_turnover_pct}% turnover</div>
+          ${wageRow}
+          <div class="rec-card-row"><span>Turnover savings</span><span style="color:var(--good)">${fmtFull$(r.turnover_savings)}</span></div>
+          <div class="rec-card-row"><span>Productivity recovery</span><span style="color:var(--good)">${fmtFull$(r.productivity_gain)}</span></div>
+          <div class="rec-card-net">
+            <span>Net annual benefit</span>
+            <span style="color:${netColor}">${netSign}${fmtFull$(Math.abs(r.net_benefit))}</span>
+          </div>
+        </div>`;
+    }).join("")}</div>`;
+  } else {
+    recContainer.innerHTML = `<p style="color:var(--muted);font-size:0.85rem;">Recommendation requires a valid regression model.</p>`;
+  }
+
+  // Wage investment comparison table
+  appState._compTableMode = "net-hiring";
+  document.getElementById("comp-table-mode-toggle").innerHTML = `
+    <div class="comp-table-toggle">
+      <button class="ctt-btn active" data-mode="net-hiring" onclick="setCompTableMode('net-hiring')">Net hiring wage</button>
+      <button class="ctt-btn" data-mode="full-workforce" onclick="setCompTableMode('full-workforce')">Full workforce raise</button>
+    </div>
+    <div style="font-size:0.75rem;color:var(--muted);line-height:1.5;margin-bottom:0.75rem;" id="comp-table-mode-desc"></div>`;
+  _renderCompTable(data, "net-hiring");
+
+  // Phased strategy
+  renderPhased(data);
+
+  // Methodology
+  const c = data.components;
+  const a = data.assumptions;
+  const container = document.getElementById("method-rows-container");
+  container.innerHTML = `
+    <div class="method-row">
+      <div class="method-row-name">Separation (admin + exit)</div>
+      <div class="method-row-formula">16 hrs × $${a.hr_hourly_rate}/hr HR + 1 hr manager time</div>
+      <div class="method-row-value">${fmtFull$(c.separation)}</div>
+    </div>
+    <div class="method-row">
+      <div class="method-row-name">Vacancy (productivity loss)</div>
+      <div class="method-row-formula">${a.vacancy_days} days open × daily rate × ${a.vacancy_loss_pct}% loss</div>
+      <div class="method-row-value">${fmtFull$(c.vacancy)}</div>
+    </div>
+    <div class="method-row">
+      <div class="method-row-name">Recruiting (posting + interviews)</div>
+      <div class="method-row-formula">$400 posting + 4 hrs hiring manager time</div>
+      <div class="method-row-value">${fmtFull$(c.recruiting)}</div>
+    </div>
+    <div class="method-row">
+      <div class="method-row-name">Onboarding &amp; training</div>
+      <div class="method-row-formula">${a.training_weeks} weeks trainee + trainer time at 1.5×</div>
+      <div class="method-row-value">${fmtFull$(c.training)}</div>
+    </div>
+    <div class="method-row">
+      <div class="method-row-name">Productivity ramp-up</div>
+      <div class="method-row-formula">${a.ramp_weeks} weeks at ${a.ramp_loss_pct}% productivity loss</div>
+      <div class="method-row-value">${fmtFull$(c.ramp)}</div>
+    </div>
+    <div class="method-row" style="font-weight:700;">
+      <div class="method-row-name">Total per turnover event</div>
+      <div class="method-row-formula">${c.replacement_pct}% of annual compensation</div>
+      <div class="method-row-value">${fmtFull$(c.total_per_event)}</div>
+    </div>
+    <div class="method-row">
+      <div class="method-row-name">Productivity recovery (per prevented event)</div>
+      <div class="method-row-formula">${a.productivity_recovery_pct}% of annual comp — value of tenured vs. new-hire productivity (SHRM)</div>
+      <div class="method-row-value">${fmtFull$(Math.round(data.avg_annual_comp * a.productivity_recovery_pct / 100))}</div>
+    </div>`;
+
+  document.getElementById("method-assumption-text").textContent =
+    `Turnover cost components sourced from SHRM methodology and Cascio (2006). ` +
+    `Productivity recovery reflects research on time-to-full-productivity by role complexity. ` +
+    `Turnover rate predictions use BLS JOLTS industry benchmarks. Conservative estimate (turnover savings only) ` +
+    `is available for each scenario on request — the displayed Net Benefit includes both components.`;
+
+  updateLivingWage(data.avg_annual_comp / 2080);
+}
+
+function setCompTableMode(mode) {
+  appState._compTableMode = mode;
+  document.querySelectorAll(".ctt-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  if (appState.lastResult) _renderCompTable(appState.lastResult, mode);
+}
+
+function _renderCompTable(data, mode) {
+  const compHead = document.getElementById("comparison-head");
+  const compBody = document.getElementById("comparison-tbody");
+  const compNote = document.getElementById("comparison-footnote");
+  const recs = data.recommendations || [];
+  const baseComp = data.avg_annual_comp;
+  const hc = data.headcount;
+
+  const colLabels = ["Current state", ...recs.map(r => r.label)];
+  compHead.innerHTML = `<th style="text-align:left">Metric</th>` +
+    colLabels.map((l, i) => `<th${i === 0 ? ' class="current-col"' : ''}>${l}</th>`).join("");
+
+  // Wage cost depends on mode:
+  //   net-hiring:     recommended_comp × target_events − baseline_comp × baseline_events
+  //   full-workforce: (recommended_comp − baseline_comp) × headcount
+  function wageForRec(r) {
+    if (r.already_there) return 0;
+    if (mode === "full-workforce") return Math.round((r.recommended_comp - baseComp) * hc);
+    return r.wage_cost;
+  }
+  function netForRec(r) {
+    if (r.already_there) return r.net_benefit;
+    return r.total_return - wageForRec(r);
+  }
+
+  const currentCost = data.total_annual_cost;
+  const rows = [
+    {
+      label: "Annual compensation",
+      current: fmtFull$(baseComp) + "/yr",
+      rec: r => r.already_there ? fmtFull$(baseComp) + "/yr" : fmtFull$(r.recommended_comp) + "/yr",
+    },
+    {
+      label: "Hourly equivalent",
+      current: `$${(baseComp / 2080).toFixed(2)}/hr`,
+      rec: r => r.already_there ? `$${(baseComp / 2080).toFixed(2)}/hr` : `$${r.recommended_hourly}/hr`,
+    },
+    {
+      label: "Annual turnover rate",
+      current: `${data.turnover_rate_pct}%`,
+      rec: r => { const check = r.already_there ? " ✓" : ""; return `${r.target_turnover_pct}%${check}`; },
+    },
+    {
+      label: "Replacement events / yr",
+      current: data.annual_events.toLocaleString(),
+      rec: r => r.target_events.toLocaleString(),
+    },
+    {
+      label: "Annual turnover cost",
+      current: fmtFull$(currentCost),
+      rec: r => r.already_there
+        ? `<span style="color:var(--bad)">${fmtFull$(r.projected_annual_cost)}</span>`
+        : `<span style="color:var(--good)">${fmtFull$(r.projected_annual_cost)}</span>`,
+    },
+    { label: "divider" },
+    {
+      label: "Turnover savings",
+      current: "—",
+      rec: r => `<span style="color:var(--good)">+${fmtFull$(r.turnover_savings)}</span>`,
+    },
+    {
+      label: "Productivity recovery",
+      current: "—",
+      rec: r => `<span style="color:var(--good)">+${fmtFull$(r.productivity_gain)}</span>`,
+    },
+    {
+      label: "Total return",
+      current: "—",
+      rec: r => `<strong style="color:var(--good)">+${fmtFull$(r.total_return)}</strong>`,
+      bold: true,
+    },
+    {
+      label: r => {
+        if (r.already_there) return "—";
+        if (mode === "full-workforce") return "Full workforce wage cost";
+        return wageForRec(r) < 0 ? "Hiring wage savings" : "Net hiring wage increase";
+      },
+      current: "—",
+      rec: r => {
+        if (r.already_there) return `<span style="color:var(--muted)">—</span>`;
+        const wc = wageForRec(r);
+        if (mode === "full-workforce") return `<span style="color:var(--bad)">−${fmtFull$(wc)}</span>`;
+        if (wc < 0) return `<span style="color:var(--good)">+${fmtFull$(Math.abs(wc))}</span>`;
+        return `<span style="color:var(--bad)">−${fmtFull$(wc)}</span>`;
+      },
+    },
+    {
+      label: r => r.already_there ? "Annual advantage" : "Net annual benefit",
+      current: "—",
+      rec: r => {
+        const n = netForRec(r);
+        const cls = n >= 0 ? "color:var(--good)" : "color:var(--bad)";
+        const sign = n >= 0 ? "+" : "";
+        return `<strong style="${cls}">${sign}${fmtFull$(n)}</strong>`;
+      },
+      bold: true,
+    },
+    {
+      label: "ROI on investment",
+      current: "—",
+      rec: r => {
+        if (r.already_there) return `<span style="color:var(--muted)">—</span>`;
+        const wc = wageForRec(r);
+        if (wc <= 0) return `<span class="roi-badge" style="background:var(--good);color:#fff">Saves + earns</span>`;
+        const roi = Math.round(r.total_return / wc * 100);
+        return `<span class="roi-badge">${roi}%</span>`;
+      },
+    },
+  ];
+
+  compBody.innerHTML = rows.map(row => {
+    if (row.label === "divider") {
+      return `<tr class="comparison-divider"><td colspan="${colLabels.length + 1}"></td></tr>`;
+    }
+    const rowLabel = typeof row.label === "function" ? row.label(recs[0] || {}) : row.label;
+    const currentCell = `<td class="current-col">${row.current}</td>`;
+    const recCells = recs.map(r => {
+      const val = typeof row.rec === "function" ? row.rec(r) : row.rec;
+      return `<td>${val}</td>`;
+    }).join("");
+    return `<tr${row.bold ? ' class="comparison-bold-row"' : ''}>
+      <td style="text-align:left;font-weight:500">${rowLabel}</td>
+      ${currentCell}${recCells}
+    </tr>`;
+  }).join("");
+
+  // Footnote
+  const hasInvestment = recs.some(r => !r.already_there);
+  let wageNote = "";
+  if (!hasInvestment) {
+    wageNote = "Your compensation is already at or below the industry average turnover rate. " +
+      "Annual advantage shows what you would pay in additional turnover costs at each benchmark.";
+  } else if (mode === "net-hiring") {
+    const hasSaving = recs.some(r => !r.already_there && r.wage_cost < 0);
+    wageNote = "Net hiring wage = (recommended comp × events at target rate) − (current comp × current events). " +
+      "When large turnover reductions cut replacement volume, this flips negative — you spend less on hiring wages " +
+      "even though each hire earns more. Matches the New Hire Rate column in the Phased Strategy above.";
+    if (hasSaving) wageNote += " \"Saves + earns\" means the hiring wage bill falls AND turnover savings apply.";
+  } else {
+    wageNote = "Full workforce wage cost = (recommended comp − current comp) × headcount. " +
+      "This charges the full incremental payroll for raising all employees simultaneously — " +
+      "the same assumption as the Full Workforce Raise column in the Phased Strategy above. " +
+      "Net benefit is typically lower because it counts the cost for all employees, not just replacement hires.";
+  }
+  compNote.textContent = wageNote;
+
+  // Update mode description
+  const modeDesc = document.getElementById("comp-table-mode-desc");
+  if (modeDesc) {
+    modeDesc.textContent = mode === "net-hiring"
+      ? "Showing wage cost as net change in replacement-hire payroll — matches New Hire Rate in the Phased Strategy."
+      : "Showing wage cost as full incremental payroll for all employees — matches Full Workforce Raise in the Phased Strategy.";
+  }
+}
+
+function renderPhased(data) {
+  const pa = data.phased_analysis;
+  const section = document.getElementById("phased-section");
+  if (!pa || pa.already_at_benchmark || !pa.phases || pa.phases.length === 0) {
+    section.style.display = "none";
+    return;
+  }
+  section.style.display = "";
+
+  const phases = pa.phases;
+  const totalYears = pa.n_phases * pa.years_per_phase;
+  const hc = data.headcount;
+
+  const targetDesc = pa.target_label ? `"${pa.target_label}"` : "the industry benchmark";
+  document.getElementById("phased-intro").textContent =
+    `Two paths to reach ${targetDesc} over ${totalYears} years — the most profitable ` +
+    `outcome based on your inputs. Review the economics of each model, then select ` +
+    `the path that fits your payroll structure and board risk tolerance. Each phase ` +
+    `activates when the previous one shows measurable improvement.`;
+
+  // Model choice cards
+  function beLabel(yr) {
+    return yr === null
+      ? "Does not break even at this comp level"
+      : `Cumulative breakeven: Year ${yr}`;
+  }
+  const nhNet = pa.five_year_new_hire;
+  const fwNet = pa.five_year_full;
+
+  document.getElementById("phased-model-cards").innerHTML = `
+    <div class="phased-model-card" id="card-new-hire" onclick="selectPhasedModel('new-hire')">
+      <div class="phased-model-card-title">New Hire Rate</div>
+      <div class="phased-model-card-headline" style="color:${nhNet >= 0 ? 'var(--good)' : 'var(--bad)'}">
+        ${nhNet >= 0 ? '+' : ''}${fmtFull$(nhNet)}
+      </div>
+      <div class="phased-model-card-sub">
+        ${totalYears}-year net &nbsp;·&nbsp; ${beLabel(pa.breakeven_new_hire_year)}<br>
+        Higher rate for new hires only. Incumbents reach parity through merit reviews over 12–18 months.
+      </div>
+      <button class="phased-model-card-btn">View implementation guide</button>
+    </div>
+    <div class="phased-model-card" id="card-full-workforce" onclick="selectPhasedModel('full-workforce')">
+      <div class="phased-model-card-title">Full Workforce Raise</div>
+      <div class="phased-model-card-headline" style="color:${fwNet >= 0 ? 'var(--good)' : 'var(--bad)'}">
+        ${fwNet >= 0 ? '+' : ''}${fmtFull$(fwNet)}
+      </div>
+      <div class="phased-model-card-sub">
+        ${totalYears}-year net &nbsp;·&nbsp; ${beLabel(pa.breakeven_full_year)}<br>
+        All employees raised simultaneously at each phase. Eliminates pay equity concerns immediately.
+      </div>
+      <button class="phased-model-card-btn">View implementation guide</button>
+    </div>`;
+
+  // Phase detail table
+  const phaseHeaders = phases.map(p => `
+    <th>
+      <div style="font-weight:800">Phase ${p.phase}</div>
+      <div style="color:var(--muted);font-size:0.69rem;font-weight:400">${p.year_label}</div>
+      <div style="font-size:1rem;font-weight:800;margin-top:0.2rem">$${(p.target_comp/1000).toFixed(0)}K/yr</div>
+      <div style="color:var(--muted);font-size:0.69rem;font-weight:400">$${p.target_hourly}/hr</div>
+    </th>`).join("");
+
+  function pRow(label, fn, bold) {
+    const cells = phases.map(p => `<td>${fn(p)}</td>`).join("");
+    return `<tr${bold ? ' class="comparison-bold-row"' : ''}><td style="text-align:left;font-weight:500">${label}</td>${cells}</tr>`;
+  }
+  function divRow(label) {
+    return `<tr><td colspan="${phases.length + 1}" class="phased-section-divider">${label}</td></tr>`;
+  }
+  function sign$(n) {
+    return `<span style="color:${n>=0?'var(--good)':'var(--bad)'}">${n>=0?'+':''}${fmtFull$(n)}</span>`;
+  }
+
+  document.getElementById("phased-table").innerHTML = `
+    <thead><tr><th style="text-align:left">Metric</th>${phaseHeaders}</tr></thead>
+    <tbody>
+      ${pRow("Projected turnover rate",    p => `${p.target_rate_pct}%`)}
+      ${pRow("Replacement events / yr",   p => p.target_events.toLocaleString())}
+      ${pRow("Events prevented vs. today",p => `<span style="color:var(--good)">−${p.prevented_events}</span>`)}
+      ${pRow("Turnover savings",          p => `<span style="color:var(--good)">+${fmtFull$(p.turnover_savings)}</span>`)}
+      ${pRow("Productivity recovery",     p => `<span style="color:var(--good)">+${fmtFull$(p.productivity_gain)}</span>`)}
+      ${pRow("Total annual return",       p => `<strong style="color:var(--good)">+${fmtFull$(p.total_return)}</strong>`, true)}
+      ${divRow("New Hire Rate — replacement hires only")}
+      ${pRow("Hiring wage change vs. today", p => {
+        const wc = p.new_hire.wage_cost;
+        return wc < 0
+          ? `<span style="color:var(--good)">saves ${fmtFull$(Math.abs(wc))}</span>`
+          : `<span style="color:var(--bad)">+${fmtFull$(wc)}</span>`;
+      })}
+      ${pRow("Net annual",       p => `<strong>${sign$(p.new_hire.net_annual)}</strong>`, true)}
+      ${pRow(`Cumulative (${totalYears} yr)`, p => sign$(p.new_hire.cumulative))}
+      ${divRow("Full Workforce — all employees raised simultaneously")}
+      ${pRow("Wage investment vs. today", p => `<span style="color:var(--bad)">+${fmtFull$(p.full_workforce.wage_cost)}</span>`)}
+      ${pRow("Net annual",       p => `<strong>${sign$(p.full_workforce.net_annual)}</strong>`, true)}
+      ${pRow(`Cumulative (${totalYears} yr)`, p => sign$(p.full_workforce.cumulative))}
+    </tbody>`;
+
+  // Implementation instructions
+  function buildGuide(modelKey) {
+    const isNH = modelKey === "new-hire";
+    const modelLabel = isNH ? "New Hire Rate" : "Full Workforce Raise";
+
+    const blocks = phases.map((p, idx) => {
+      const prev = idx > 0 ? phases[idx - 1] : null;
+      const triggerRate = prev ? (prev.target_rate_pct + 3).toFixed(1) : null;
+      const incrWage = prev
+        ? fmtFull$(p.full_workforce.wage_cost - prev.full_workforce.wage_cost)
+        : fmtFull$(p.full_workforce.wage_cost);
+
+      let items;
+      if (isNH) {
+        if (idx === 0) {
+          items = [
+            `Update all job postings and offer letters to <strong>$${p.target_hourly}/hr</strong>`,
+            `Brief managers: the new rate applies to new hires — incumbents will reach parity through merit reviews`,
+            `Set a merit timeline: bring all pre-Phase 1 employees to <strong>$${p.target_hourly}/hr</strong> within 18 months`,
+            `Track monthly: log voluntary quits and new-hire 90-day retention separately`,
+          ];
+        } else {
+          items = [
+            `Expand hiring rate to <strong>$${p.target_hourly}/hr</strong> across all locations`,
+            `Complete Phase ${idx} merit cycle — bring all incumbents hired before Phase ${idx} to at least <strong>$${prev.target_hourly}/hr</strong>`,
+            `Update offer letter templates and any third-party job board postings`,
+            `Compare quit rates between Phase ${idx} and Phase ${idx+1} cohorts — document for board`,
+          ];
+        }
+      } else {
+        if (idx === 0) {
+          items = [
+            `Secure board or finance approval for <strong>${fmtFull$(p.full_workforce.wage_cost)}/yr</strong> incremental payroll`,
+            `Set an effective date 4–6 weeks out to allow payroll system updates`,
+            `All <strong>${hc.toLocaleString()} employees</strong> move to <strong>$${p.target_hourly}/hr</strong> on the effective date`,
+            `Brief managers with talking points — anchor the raise to stability and long-term investment`,
+            `Track: voluntary quit rate in the 90 days following announcement`,
+          ];
+        } else {
+          items = [
+            `Board approval for additional <strong>${incrWage}/yr</strong> incremental payroll (Phase ${p.phase} increment)`,
+            `All employees move to <strong>$${p.target_hourly}/hr</strong> on the effective date`,
+            `Document tenure and productivity data since Phase ${idx} — present at board meeting as proof of ROI`,
+            `Track: compare annualized quit rate to Phase ${idx} baseline`,
+          ];
+        }
+      }
+
+      const trigger = idx > 0
+        ? `<div class="phased-trigger">Proceed from Phase ${idx} when: annualized turnover in the treated group is below <strong>${triggerRate}%</strong> for two consecutive months.</div>`
+        : "";
+
+      return `
+        <div class="phased-phase-block">
+          <div class="phased-phase-header">Phase ${p.phase} &nbsp;·&nbsp; ${p.year_label} &nbsp;·&nbsp; $${p.target_hourly}/hr</div>
+          <ul class="phased-checklist">${items.map(i => `<li>${i}</li>`).join("")}</ul>
+          ${trigger}
+        </div>`;
+    }).join("");
+
+    return `
+      <div class="phased-instructions-panel" id="instructions-${modelKey}">
+        ${blocks}
+      </div>`;
+  }
+
+  document.getElementById("phased-instructions-container").innerHTML =
+    buildGuide("new-hire") + buildGuide("full-workforce");
+
+  document.getElementById("phased-cta-area").innerHTML = `
+    <button class="phased-cta-btn" onclick="startTracking()">
+      Start tracking this experiment →
+    </button>
+    <div style="font-size:0.72rem;color:var(--muted);margin-top:0.45rem;line-height:1.45">
+      Save a baseline snapshot and get a shareable link for periodic check-ins.<br>Track actual vs. projected turnover over time.
+    </div>`;
+}
+
+function selectPhasedModel(model) {
+  document.querySelectorAll(".phased-model-card").forEach(c => c.classList.remove("selected"));
+  document.getElementById(`card-${model}`).classList.add("selected");
+  document.querySelectorAll(".phased-instructions-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById(`instructions-${model}`).classList.add("active");
+}
+
+function toggleMethodology() {
+  const body = document.getElementById("method-body");
+  const chevron = document.getElementById("method-chevron");
+  const isOpen = body.classList.toggle("open");
+  chevron.classList.toggle("open", isOpen);
+}
+
+function exportSummary() {
+  const d = appState.lastResult;
+  if (!d) return;
+
+  // Populate the print-only header with the current analysis context
+  const metro = d.metro ? ` · ${d.metro}` : "";
+  document.getElementById("print-context").textContent =
+    `${d.industry} · ${d.headcount.toLocaleString()} employees${metro} · ` +
+    `$${(d.avg_annual_comp / 1000).toFixed(0)}K avg comp · ${d.turnover_rate_pct}% annual turnover`;
+  document.getElementById("print-date").textContent =
+    new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  // Open methodology accordion so it prints fully
+  document.getElementById("method-body").classList.add("open");
+  document.getElementById("method-chevron").classList.add("open");
+
+  window.print();
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+// Benchmark page — gauge loading (existing)
+// ──────────────────────────────────────────────────────────────────────────
+const LIVING_WAGES_BM = LIVING_WAGES;
+
+// Parse a state name from a free-text metro field ("Denver, CO" or "Denver, Colorado").
+// Returns the full state name if it resolves to a key in LIVING_WAGES, otherwise null.
+function stateFromMetro(metro) {
+  if (!metro) return null;
+  const parts = metro.split(",");
+  const raw = parts[parts.length - 1].trim();
+  if (!raw) return null;
+  // Two-letter abbreviation
+  if (/^[A-Za-z]{2}$/.test(raw)) {
+    const full = STATE_ABBR[raw.toUpperCase()];
+    return full && LIVING_WAGES[full] !== undefined ? full : null;
+  }
+  // Already a full state name (case-insensitive match)
+  const match = Object.keys(LIVING_WAGES).find(
+    k => k.toLowerCase() === raw.toLowerCase()
+  );
+  return match || null;
+}
+
+function updateLivingWage(hourlyPay) {
+  const stateName = appState.selectedState;
+  const lw = LIVING_WAGES_BM[stateName];
+  const row = document.getElementById("living-wage-row");
+  if (!stateName || lw === undefined) {
+    row.style.display = "none";
+    document.getElementById("living-wage-tag").innerHTML = "";
+    return;
+  }
+  row.style.display = "";
+  document.getElementById("rpt-lw-state").textContent = stateName;
+  document.getElementById("rpt-lw").textContent = `$${lw.toFixed(2)}/hr`;
+  const sigEl = document.getElementById("rpt-lw-sig");
+  const diff = hourlyPay - lw;
+  const pct = diff / lw;
+  let label, cls;
+  if (diff >= 0) { label = "Met"; cls = "good"; }
+  else if (pct >= -0.10) { label = "Close"; cls = "warn"; }
+  else { label = "Below"; cls = "bad"; }
+  sigEl.textContent = label;
+  sigEl.className = "report-signal " + cls;
+  const diffAbs = Math.abs(diff).toFixed(2);
+  const diffStr = diff >= 0 ? `+$${diffAbs}/hr above` : `$${diffAbs}/hr below`;
+  document.getElementById("living-wage-tag").innerHTML =
+    `Living wage: <strong>$${lw.toFixed(2)}/hr</strong> &nbsp;·&nbsp; ${diffStr}`;
+}
+
+document.getElementById("state-select").addEventListener("change", function() {
+  appState.selectedState = this.value;
+  updateLivingWage(appState.hourlyPay);
+});
+
+const slider = document.getElementById("pay-slider");
+const payDisplay = document.getElementById("pay-display");
+const annualDisplay = document.getElementById("annual-display");
+
+function formatCurrency(n) {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+}
+
+function updateSliderLabels(hourly) {
+  payDisplay.textContent = `$${hourly.toFixed(2)} / hr`;
+  annualDisplay.textContent = formatCurrency(hourly * 2080);
+}
+
+let _debounceTimer = null;
+slider.addEventListener("input", () => {
+  const val = parseFloat(slider.value);
+  appState.hourlyPay = val;
+  updateSliderLabels(val);
+  updateLivingWage(val);
+  clearTimeout(_debounceTimer);
+  _debounceTimer = setTimeout(loadGauges, 200);
+});
+
+const GAUGE_IDS = {
+  turnover: "gauge-turnover",
+  shrinkage: "gauge-shrinkage",
+  revenue_per_employee: "gauge-revenue",
+  turnover_cost: "gauge-turnover-cost",
+  op_income_per_employee: "gauge-op-income",
+};
+
+const REPORT_METRICS = [
+  {
+    key: "op_income_per_employee", valueEl: "rpt-oi", sigEl: "rpt-oi-sig",
+    fmt: v => "$" + Math.round(v).toLocaleString() + "K",
+    signal: v => v >= 20 ? ["Good","good"] : v >= 10 ? ["Moderate","warn"] : ["Low","bad"],
+  },
+  {
+    key: "turnover_cost", valueEl: "rpt-tc", sigEl: "rpt-tc-sig",
+    fmt: v => "$" + v.toFixed(1) + "B",
+    signal: v => v <= 2 ? ["Good","good"] : v <= 4 ? ["Moderate","warn"] : ["High","bad"],
+  },
+  {
+    key: "turnover", valueEl: "rpt-turnover", sigEl: "rpt-turnover-sig",
+    fmt: v => v.toFixed(1) + "%",
+    signal: v => v <= 20 ? ["Good","good"] : v <= 40 ? ["Moderate","warn"] : ["High","bad"],
+  },
+  {
+    key: "shrinkage", valueEl: "rpt-shrinkage", sigEl: "rpt-shrinkage-sig",
+    fmt: v => v.toFixed(2) + "%",
+    signal: v => v <= 1.0 ? ["Good","good"] : v <= 2.0 ? ["Moderate","warn"] : ["High","bad"],
+  },
+  {
+    key: "revenue_per_employee", valueEl: "rpt-revenue", sigEl: "rpt-revenue-sig",
+    fmt: v => "$" + Math.round(v).toLocaleString() + "K",
+    signal: v => v >= 600 ? ["Good","good"] : v >= 400 ? ["Moderate","warn"] : ["Low","bad"],
+  },
+];
+
+function updateReport(data, hourlyPay) {
+  const annual = formatCurrency(hourlyPay * 2080);
+  document.getElementById("report-pay-label").innerHTML =
+    `At <span>$${hourlyPay.toFixed(2)}/hr</span> &nbsp;·&nbsp; ${annual}/year`;
+  for (const m of REPORT_METRICS) {
+    const fig = data[m.key];
+    if (!fig) continue;
+    const val = fig.data[0].value;
+    const [label, cls] = m.signal(val);
+    document.getElementById(m.valueEl).textContent = m.fmt(val);
+    const sigEl = document.getElementById(m.sigEl);
+    sigEl.textContent = label;
+    sigEl.className = "report-signal " + cls;
+  }
+}
+
+async function loadGauges() {
+  const dm = appState.darkMode ? "dark" : "light";
+  const url = `/api/gauges?hourly_pay=${appState.hourlyPay}&dark_mode=${dm}`;
+  let data;
+  try {
+    const resp = await fetch(url);
+    data = await resp.json();
+  } catch (e) {
+    console.error("Failed to load gauges:", e);
+    return;
+  }
+  for (const [key, divId] of Object.entries(GAUGE_IDS)) {
+    const fig = data[key];
+    if (!fig) continue;
+    Plotly.react(divId, fig.data, fig.layout, { responsive: true, displayModeBar: false });
+  }
+  updateReport(data, appState.hourlyPay);
+  updateLivingWage(appState.hourlyPay);
+}
+
+// ── Init ──
+updateSliderLabels(appState.hourlyPay);
+
+// ──────────────────────────────────────────────────────────────────────────
+// Experiment Monitor
+// ──────────────────────────────────────────────────────────────────────────
+appState.currentExperiment = null;
+appState._pendingExperiment = null;
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+// Close modals when clicking the overlay backdrop
+document.querySelectorAll(".modal-overlay").forEach(overlay => {
+  overlay.addEventListener("click", e => { if (e.target === overlay) overlay.classList.remove("open"); });
+});
+
+function startTracking() {
+  const data = appState.lastResult;
+  if (!data) {
+    showPage("form");
+    return;
+  }
+
+  const rec = (data.recommendations || []).find(r => !r.already_there) || data.recommendations[0];
+  const targetComp = rec && !rec.already_there ? rec.recommended_comp : data.avg_annual_comp;
+  const targetRatePct = rec ? rec.target_turnover_pct : data.turnover_rate_pct;
+
+  appState._pendingExperiment = {
+    industry:          data.industry,
+    headcount:         data.headcount,
+    baseline_comp:     data.avg_annual_comp,
+    baseline_rate:     data.turnover_rate_pct / 100,
+    baseline_cost:     data.total_annual_cost,
+    target_comp:       targetComp,
+    target_rate:       targetRatePct / 100,
+    projected_savings: rec ? rec.turnover_savings : 0,
+    projected_net:     rec ? rec.net_benefit : 0,
+  };
+
+  document.getElementById("exp-label-input").value = `${data.industry} Compensation Initiative`;
+  document.getElementById("exp-confirm-summary").innerHTML =
+    `<strong>Baseline</strong><br>` +
+    `${data.industry} · ${data.headcount.toLocaleString()} employees<br>` +
+    `Avg comp: ${fmtFull$(data.avg_annual_comp)}/yr · Turnover: ${data.turnover_rate_pct}%<br>` +
+    `Annual cost: ${fmt$(data.total_annual_cost)}<br><br>` +
+    `<strong>Target</strong><br>` +
+    `Avg comp: ${fmtFull$(targetComp)}/yr · Turnover: ${targetRatePct}%`;
+
+  document.getElementById("modal-start-tracking").classList.add("open");
+}
+
+async function confirmStartTracking() {
+  const pending = appState._pendingExperiment;
+  if (!pending) return;
+
+  const label = document.getElementById("exp-label-input").value.trim();
+  const btn = document.getElementById("exp-confirm-btn");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+
+  try {
+    const resp = await fetch("/api/experiments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...pending, label }),
+    });
+    const result = await resp.json();
+    closeModal("modal-start-tracking");
+
+    const url = new URL(window.location);
+    url.searchParams.set("experiment", result.id);
+    history.pushState({}, "", url);
+
+    await loadExperiment(result.id);
+    showPage("experiments");
+  } catch (e) {
+    console.error("Failed to create experiment:", e);
+    alert("Failed to save. Please check that the server is running.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Start Tracking →";
+  }
+}
+
+async function loadExperiment(id) {
+  try {
+    const resp = await fetch(`/api/experiments/${id}`);
+    const data = await resp.json();
+
+    if (!resp.ok || data.error) {
+      document.getElementById("exp-empty-state").style.display = "";
+      document.getElementById("exp-dashboard").style.display = "none";
+      return;
+    }
+
+    appState.currentExperiment = data;
+    renderExperimentDashboard(data);
+    document.getElementById("exp-empty-state").style.display = "none";
+    document.getElementById("exp-dashboard").style.display = "";
+  } catch (e) {
+    console.error("Failed to load experiment:", e);
+    document.getElementById("exp-empty-state").style.display = "";
+    document.getElementById("exp-dashboard").style.display = "none";
+  }
+}
+
+function renderExperimentDashboard(data) {
+  const exp = data.experiment;
+  const checkins = data.checkins || [];
+  const shareUrl = `${window.location.origin}/?experiment=${exp.id}`;
+
+  // Latest check-in annualized rate
+  let latestRateHtml = "";
+  if (checkins.length) {
+    const latest = checkins[checkins.length - 1];
+    const startMs = new Date(exp.start_date).getTime();
+    const ciMs = new Date(latest.checkin_date).getTime();
+    const months = Math.max(1, (ciMs - startMs) / (1000 * 60 * 60 * 24 * 30.44));
+    const annRate = (latest.current_separations / latest.current_headcount) * (12 / months) * 100;
+    latestRateHtml = `<div class="exp-stat-actual">~${annRate.toFixed(1)}% actual (annualized)</div>`;
+  }
+
+  const statusLabel = exp.status.charAt(0).toUpperCase() + exp.status.slice(1);
+
+  const checkinRowsHtml = checkins.length === 0
+    ? `<p style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1.5rem 0;">
+        No check-ins yet. Add your first one to start tracking progress.
+       </p>`
+    : `<div style="overflow-x:auto;margin-top:0.5rem">
+        <table class="checkin-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Headcount</th>
+              <th>Separations</th>
+              <th>Avg Comp</th>
+              <th>Rate (annualized)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${checkins.map(ci => {
+              const startMs = new Date(exp.start_date).getTime();
+              const ciMs = new Date(ci.checkin_date).getTime();
+              const months = Math.max(1, (ciMs - startMs) / (1000 * 60 * 60 * 24 * 30.44));
+              const rate = (ci.current_separations / ci.current_headcount) * (12 / months) * 100;
+              const rateColor = rate <= exp.target_rate * 100
+                ? "var(--good)"
+                : rate < exp.baseline_rate * 100 ? "var(--warn)" : "var(--bad)";
+              return `<tr>
+                <td style="text-align:left">${ci.checkin_date}</td>
+                <td>${ci.current_headcount.toLocaleString()}</td>
+                <td>${ci.current_separations}</td>
+                <td>${fmtFull$(ci.current_comp)}</td>
+                <td style="color:${rateColor};font-weight:600">~${rate.toFixed(1)}%</td>
+                <td style="text-align:left;font-size:0.75rem;color:var(--muted)">${ci.notes || "—"}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+
+  const dash = document.getElementById("exp-dashboard");
+  dash.innerHTML = `
+    <div class="exp-header-bar">
+      <div>
+        <div style="font-size:1.2rem;font-weight:800;color:var(--text);margin-bottom:0.25rem;">
+          ${exp.label || "Compensation Experiment"}
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);">
+          ${exp.industry} · ${exp.headcount.toLocaleString()} employees · Started ${exp.start_date}
+        </div>
+      </div>
+      <span class="exp-status ${exp.status}">${statusLabel}</span>
+    </div>
+
+    <div class="exp-link-bar">
+      <span style="font-size:0.75rem;font-weight:600;white-space:nowrap;color:var(--text)">Share:</span>
+      <span class="exp-link-url">${shareUrl}</span>
+      <button class="exp-link-copy" id="exp-copy-btn">Copy link</button>
+    </div>
+
+    <div class="exp-baseline-grid">
+      <div class="exp-stat-card">
+        <div class="exp-stat-label">Annual Turnover Rate</div>
+        <div class="exp-stat-baseline">${(exp.baseline_rate * 100).toFixed(1)}% baseline</div>
+        <div class="exp-stat-arrow">→ target</div>
+        <div class="exp-stat-target">${(exp.target_rate * 100).toFixed(1)}%</div>
+        ${latestRateHtml}
+      </div>
+      <div class="exp-stat-card">
+        <div class="exp-stat-label">Avg Annual Comp</div>
+        <div class="exp-stat-baseline">${fmtFull$(exp.baseline_comp)} baseline</div>
+        <div class="exp-stat-arrow">→ target</div>
+        <div class="exp-stat-target">${fmtFull$(exp.target_comp)}</div>
+        ${checkins.length ? `<div class="exp-stat-actual">${fmtFull$(checkins[checkins.length - 1].current_comp)} latest</div>` : ""}
+      </div>
+      <div class="exp-stat-card">
+        <div class="exp-stat-label">Projected Net Benefit</div>
+        <div class="exp-stat-baseline">${fmt$(exp.baseline_cost)}/yr cost</div>
+        <div class="exp-stat-arrow">→ net benefit</div>
+        <div class="exp-stat-target">${exp.projected_net >= 0 ? "+" : ""}${fmt$(exp.projected_net)}</div>
+        ${checkins.length ? `<div class="exp-stat-actual">${checkins.length} check-in${checkins.length !== 1 ? "s" : ""} recorded</div>` : ""}
+      </div>
+    </div>
+
+    <div class="results-section">
+      <div class="exp-checkin-header">
+        <div class="results-section-title" style="margin:0">Check-in History</div>
+        <button class="exp-add-checkin" id="exp-add-checkin-btn">+ Add Check-in</button>
+      </div>
+      ${checkinRowsHtml}
+    </div>`;
+
+  // Attach handlers after render to avoid inline onclick + closure issues
+  document.getElementById("exp-copy-btn").onclick = () => _copyShareLink(shareUrl);
+  document.getElementById("exp-add-checkin-btn").onclick = openCheckinModal;
+}
+
+function _copyShareLink(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById("exp-copy-btn");
+    if (btn) { btn.textContent = "Copied!"; setTimeout(() => { btn.textContent = "Copy link"; }, 2000); }
+  }).catch(() => {
+    // Clipboard API not available — show the URL for manual copy
+    prompt("Copy this link:", url);
+  });
+}
+
+function openCheckinModal() {
+  const exp = appState.currentExperiment;
+  if (!exp) return;
+  document.getElementById("ci-headcount").value = exp.experiment.headcount;
+  document.getElementById("ci-comp").value = exp.experiment.baseline_comp;
+  document.getElementById("ci-separations").value = "";
+  document.getElementById("ci-notes").value = "";
+  document.getElementById("modal-checkin").classList.add("open");
+}
+
+async function submitCheckin() {
+  const exp = appState.currentExperiment;
+  if (!exp) return;
+
+  const headcount   = parseInt(document.getElementById("ci-headcount").value);
+  const separations = parseInt(document.getElementById("ci-separations").value);
+  const comp        = parseFloat(document.getElementById("ci-comp").value);
+  const notes       = document.getElementById("ci-notes").value.trim();
+
+  if (!(headcount > 0) || isNaN(separations) || !(comp >= 15000)) {
+    alert("Please fill in headcount, separations (can be 0), and average comp (min $15,000).");
+    return;
+  }
+
+  const btn = document.getElementById("ci-submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Saving…";
+
+  try {
+    await fetch(`/api/experiments/${exp.experiment.id}/checkins`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ current_comp: comp, current_separations: separations, current_headcount: headcount, notes }),
+    });
+    closeModal("modal-checkin");
+    await loadExperiment(exp.experiment.id);
+  } catch (e) {
+    console.error("Failed to save check-in:", e);
+    alert("Failed to save. Please try again.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Save Check-in";
+  }
+}
+
+// Load experiment from URL param on initial page load
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const expId = params.get("experiment");
+  if (expId) {
+    loadExperiment(expId).then(() => showPage("experiments"));
+  }
+})();
+</script>
+</body>
+</html>

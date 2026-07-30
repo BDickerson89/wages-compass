@@ -1,0 +1,91 @@
+# ── Wages Compass — Python Requirements ───────────────────────────────────────
+# Python: 3.12.8  (conda-forge, Windows x64 — NationhoodLab conda environment)
+#
+# Install into the active environment:
+#   pip install -r wages_compass/requirements.txt
+#
+# Two deployment profiles are noted per package:
+#   [app]  — required by the deployed FastAPI app (Fly.io, Linux)
+#   [dev]  — required locally for notebooks, pipeline scripts, and ML modelling
+#   [both] — required by both
+#
+# Windows vs. Linux for TensorFlow:
+#   tensorflow-intel is a Windows-only Intel optimisation shim.
+#   On Linux (Fly.io deployment) omit it; use tensorflow==2.18.0 only.
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+# ── Data manipulation ─────────────────────────────────────────────────────────
+polars==1.21.0            # [both]  primary dataframe library (pipeline + app)
+numpy==2.0.2              # [both]  array math; regression coefficients in main.py
+pandas==2.2.3             # [dev]   diagnose scripts and model.ipynb EDA plots
+
+
+# ── Visualisation ─────────────────────────────────────────────────────────────
+plotly==5.24.1            # [both]  gauge/chart JSON served by the FastAPI app
+matplotlib==3.10.8        # [dev]   EDA line/scatter plots in model.ipynb
+seaborn==0.13.2           # [dev]   regression plots in model.ipynb
+
+
+# ── Web framework (FastAPI app) ───────────────────────────────────────────────
+fastapi==0.135.1          # [app]   API routing and static file serving
+uvicorn==0.34.0           # [app]   ASGI server (add [standard] for websocket support)
+starlette==0.52.1         # [app]   FastAPI dependency (routing, middleware)
+python-multipart==0.0.20  # [app]   form/multipart parsing (FastAPI dependency)
+anyio==4.8.0              # [app]   async I/O backend for Starlette
+httpx==0.28.1             # [dev]   HTTP client used in test/diagnose scripts
+
+
+# ── HTTP / data fetching ──────────────────────────────────────────────────────
+requests==2.32.3          # [dev]   HTTP downloads in build_sec_notebook.py
+openpyxl==3.1.5           # [dev]   Excel (.xlsx) reader — required by pandas for OEWS ZIPs
+
+
+# ── Notebooks & pipeline tooling ─────────────────────────────────────────────
+nbformat==5.10.4          # [dev]   notebook generation in build_*.py scripts
+nbconvert==7.16.6         # [dev]   notebook execution via jupyter nbconvert --execute
+pdfplumber==0.11.9        # [dev]   PDF text/table extraction (HBS case study ingest)
+
+
+# ── Scientific / statistical computing ───────────────────────────────────────
+scipy==1.17.1             # [dev]   statistical functions in notebooks
+
+
+# ── Distributed computing ─────────────────────────────────────────────────────
+dask==2026.3.0            # [dev]   chunked array operations in model_utils.py
+
+
+# ── Machine learning / probabilistic programming ─────────────────────────────
+# Compatibility: TFP 0.25.x is designed for TF 2.18.x.
+# Do NOT use TFP 0.24.x or earlier with TF 2.18 — distributions API changed.
+# Verified working: MultivariateNormalDiag, MultivariateNormalTriL,
+#   JointDistributionNamed, HalfCauchy, HalfNormal, Exponential, WishartTriL.
+tensorflow==2.18.0        # [dev]   core deep learning framework (model_utils.py)
+tensorflow-intel==2.18.0  # [dev]   Windows-only Intel optimisation shim; OMIT on Linux
+tensorflow-probability==0.25.0   # [dev]  Bayesian/probabilistic distributions
+keras==3.14.0             # [dev]   high-level Keras API (TF transitive dependency)
+tf-keras==2.18.0          # [dev]   legacy tf.keras compatibility layer
+
+
+# ── TensorFlow transitive dependencies (pinned for reproducibility) ───────────
+absl-py==2.4.0
+astunparse==1.6.3
+dm-tree==0.1.10
+flatbuffers==25.12.19
+gast==0.7.0
+google-pasta==0.2.0
+grpcio==1.80.0
+h5py==3.16.0
+libclang==18.1.1
+markdown==3.10.2
+ml-dtypes==0.4.1
+namex==0.1.0
+opt-einsum==3.4.0
+optree==0.19.0
+protobuf==5.29.6
+rich==15.0.0
+tensorboard==2.18.0
+tensorboard-data-server==0.7.2
+termcolor==3.3.0
+werkzeug==3.1.8
+wrapt==2.1.2

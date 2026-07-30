@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wages Compass — Market Intelligence Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: rgb(42, 50, 64);
+    --card: rgb(52, 62, 78);
+    --border: rgba(255,255,255,0.08);
+    --text: rgba(255,255,255,0.88);
+    --muted: rgba(255,255,255,0.50);
+    --blue: #4a90e2;
+    --green: #2ea043;
+    --yellow: #e6a817;
+    --red: #dc3545;
+    --orange: #e07b39;
+  }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.5; }
+
+  /* Demo banner */
+  .demo-banner { background: var(--blue); color: #fff; text-align: center; padding: 6px 16px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; }
+
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+  .logo { font-size: 18px; font-weight: 700; color: var(--text); }
+  .logo span { color: var(--blue); }
+  .header-sub { font-size: 12px; color: var(--muted); }
+
+  /* Company tabs */
+  .company-tabs { display: flex; gap: 8px; padding: 16px 24px 0; border-bottom: 1px solid var(--border); }
+  .tab { padding: 8px 20px; border-radius: 6px 6px 0 0; border: 1px solid var(--border); border-bottom: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); background: transparent; transition: all 0.15s; }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .tab.active { color: var(--text); background: var(--card); border-color: var(--border); }
+
+  /* Main layout */
+  .main { padding: 24px; max-width: 1280px; }
+  h2 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+
+  /* Stat cards */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border-radius: 8px; padding: 16px; border: 1px solid var(--border); }
+  .stat-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; line-height: 1; }
+  .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .green { color: var(--green); }
+  .yellow { color: var(--yellow); }
+  .red { color: var(--red); }
+  .blue { color: var(--blue); }
+
+  /* Two-column chart grid */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .chart-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .chart-card { background: var(--card); border-radius: 8px; padding: 16px; border: 1px solid var(--border); }
+  .chart-card.full { grid-column: 1 / -1; }
+
+  /* Location table */
+  .loc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .loc-table th { text-align: left; padding: 6px 10px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); }
+  .loc-table td { padding: 7px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .loc-table tr:last-child td { border-bottom: none; }
+  .compa-bar { height: 6px; border-radius: 3px; margin-top: 3px; }
+
+  /* Survey section */
+  .section { margin-bottom: 32px; }
+  .resp-status { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .resp-pill { background: rgba(74,144,226,0.15); border: 1px solid rgba(74,144,226,0.3); border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; color: var(--blue); }
+
+  /* Insights */
+  .insight-card { border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; border-left: 4px solid; }
+  .insight-card.high { background: rgba(220,53,69,0.08); border-color: var(--red); }
+  .insight-card.medium { background: rgba(230,168,23,0.08); border-color: var(--yellow); }
+  .insight-loc { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .insight-body { font-size: 13px; color: rgba(255,255,255,0.80); line-height: 1.55; }
+
+  /* Section divider */
+  .section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .section-header h2 { margin: 0; border: none; padding: 0; }
+  .section-badge { font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.06); padding: 2px 8px; border-radius: 10px; }
+
+  /* Demo CTA */
+  .demo-cta { background: var(--card); border: 1px solid var(--blue); border-radius: 8px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+  .demo-cta p { font-size: 13px; color: var(--muted); }
+  .demo-cta a { background: var(--blue); color: #fff; text-decoration: none; padding: 8px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+  .demo-cta a:hover { opacity: 0.85; }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .chart-grid, .chart-grid.three { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">DEMO MODE — Wages Compass Market Intelligence</div>
+
+<div class="header">
+  <div>
+    <div class="logo">Wages<span>Compass</span></div>
+    <div class="header-sub">Real-Time Compensation Intelligence</div>
+  </div>
+  <div style="font-size:12px;color:var(--muted)">Q3 2026 · Retail Industry</div>
+</div>
+
+<div class="company-tabs">
+  <button class="tab active" onclick="selectCompany(1, this)">Company 1</button>
+  <button class="tab" onclick="selectCompany(2, this)">Company 2</button>
+  <button class="tab" onclick="selectCompany(3, this)">Company 3</button>
+</div>
+
+<div class="main">
+
+  <!-- ── Section 1: Comp Health ────────────────────────────────── -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Compensation Health</h2>
+      <span class="section-badge">Census Data · 1,250 employees</span>
+    </div>
+
+    <div class="stat-row" id="stat-row">
+      <div class="stat-card"><div class="label">Total Employees</div><div class="value blue" id="s-total">—</div><div class="sub">active census</div></div>
+      <div class="stat-card"><div class="label">Avg Compa Ratio</div><div class="value" id="s-compa">—</div><div class="sub">pay ÷ range midpoint</div></div>
+      <div class="stat-card"><div class="label">Below Midpoint</div><div class="value" id="s-below-mid">—</div><div class="sub" id="s-below-mid-pct">of total</div></div>
+      <div class="stat-card"><div class="label">Below Range Min</div><div class="value red" id="s-below-min">—</div><div class="sub">red flag — off grade</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Compa Ratio by Job Title</h3>
+        <div id="chart-title" style="height:220px"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Compa Ratio Distribution</h3>
+        <div id="chart-dist" style="height:220px"></div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h3>Compa Ratio by Location — lowest to highest</h3>
+      <table class="loc-table" id="loc-table">
+        <thead><tr><th>Location</th><th>Avg Compa Ratio</th><th>Employees</th><th></th></tr></thead>
+        <tbody id="loc-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Section 2: Market Intelligence ──────────────────────────── -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Market Intelligence</h2>
+      <span class="section-badge">Survey Results · Q3 2026</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+
+      <!-- Manager survey -->
+      <div class="chart-card">
+        <h3>Manager Survey</h3>
+        <div class="resp-status">
+          <span class="resp-pill" id="mgr-resp-pill">Loading…</span>
+          <span style="font-size:12px;color:var(--muted)" id="mgr-resp-sub"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="stat-card" style="padding:10px 12px">
+            <div class="label">Avg Vacancy</div>
+            <div class="value yellow" id="m-vacancy">—</div>
+            <div class="sub">days open</div>
+          </div>
+          <div class="stat-card" style="padding:10px 12px">
+            <div class="label">Informal Raises</div>
+            <div class="value red" id="m-informal">—</div>
+            <div class="sub">of managers</div>
+          </div>
+        </div>
+        <h3 style="margin-top:4px">Hardest Roles to Fill</h3>
+        <div id="chart-roles" style="height:180px"></div>
+        <h3 style="margin-top:8px">Benefits Candidates Request</h3>
+        <div id="chart-benefits" style="height:160px"></div>
+      </div>
+
+      <!-- Recruiter survey -->
+      <div class="chart-card">
+        <h3>Recruiter Survey</h3>
+        <div class="resp-status">
+          <span class="resp-pill" id="rec-resp-pill">Loading…</span>
+          <span style="font-size:12px;color:var(--muted)" id="rec-resp-sub"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="stat-card" style="padding:10px 12px">
+            <div class="label">Offer Accept Rate</div>
+            <div class="value yellow" id="r-accept">—</div>
+            <div class="sub" id="r-accept-sub"></div>
+          </div>
+          <div class="stat-card" style="padding:10px 12px">
+            <div class="label">Salary Ask Gap</div>
+            <div class="value red" id="r-gap">—</div>
+            <div class="sub">avg above posted mid</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+          <div class="stat-card" style="padding:10px 12px">
+            <div class="label">Lost to Pay</div>
+            <div class="value red" id="r-declined">—</div>
+            <div class="sub">offers declined</div>
+          </div>
+          <div class="stat-card" style="padding:10px 12px">
+            <div class="label">Post-Accept Loss</div>
+            <div class="value red" id="r-post-accept">—</div>
+            <div class="sub">reneged after offer</div>
+          </div>
+        </div>
+        <h3>Who's Winning Your Candidates</h3>
+        <div id="chart-rec-comp" style="height:160px"></div>
+        <h3 style="margin-top:8px">Non-Salary Priorities</h3>
+        <div id="chart-non-salary" style="height:130px"></div>
+        <div id="deterred-note" style="margin-top:10px;font-size:12px;color:var(--yellow)"></div>
+      </div>
+
+    </div>
+
+    <!-- Named competitors (manager) -->
+    <div class="chart-card">
+      <h3>Employers Winning Your People — Named by Managers</h3>
+      <div id="chart-mgr-comp" style="height:140px"></div>
+    </div>
+  </div>
+
+  <!-- ── Section 3: Combined Insights ─────────────────────────────── -->
+  <div class="section">
+    <div class="section-header">
+      <h2>Combined Insights</h2>
+      <span class="section-badge">Census + Survey · auto-generated</span>
+    </div>
+    <div id="insights-container">
+      <div style="color:var(--muted);font-size:13px"><span class="spinner"></span> Generating insights…</div>
+    </div>
+  </div>
+
+  <!-- Demo CTA -->
+  <div class="demo-cta">
+    <div>
+      <strong style="font-size:13px">See the survey from your manager's perspective</strong>
+      <p>Open the live, unfilled survey form — the link a manager receives in their email.</p>
+    </div>
+    <a href="/s/mgr-token-11" target="_blank">Open Manager Survey →</a>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const BG  = 'rgb(42,50,64)';
+const CARD = 'rgb(52,62,78)';
+const FC  = 'rgba(255,255,255,0.88)';
+const GC  = 'rgba(255,255,255,0.07)';
+const LAYOUT_BASE = {
+  paper_bgcolor: BG, plot_bgcolor: BG,
+  font: {color: FC, size: 11},
+  margin: {t: 10, b: 30, l: 10, r: 10},
+  showlegend: false,
+};
+
+function hBar(divId, labels, values, colors, height) {
+  Plotly.newPlot(divId, [{
+    type: 'bar', orientation: 'h',
+    x: values, y: labels,
+    marker: {color: colors},
+    text: values.map(v => typeof v === 'number' && v < 10 ? v.toFixed(2) : v),
+    textposition: 'outside',
+    textfont: {color: FC, size: 11},
+  }], {
+    ...LAYOUT_BASE,
+    margin: {t: 10, b: 20, l: 140, r: 60},
+    height: height || 200,
+    xaxis: {showgrid: false, showticklabels: false, zeroline: false},
+    yaxis: {tickfont: {size: 11, color: FC}},
+    bargap: 0.35,
+  }, {responsive: true, displayModeBar: false});
+}
+
+function compaColor(c) {
+  if (c < 0.90) return '#dc3545';
+  if (c < 0.97) return '#e6a817';
+  return '#2ea043';
+}
+
+let currentCompany = 1;
+
+async function loadCensus(n) {
+  const d = await fetch(`/api/demo/census?company=${n}`).then(r => r.json());
+
+  document.getElementById('s-total').textContent = d.total.toLocaleString();
+  const compaEl = document.getElementById('s-compa');
+  compaEl.textContent = d.avg_compa.toFixed(3);
+  compaEl.className = 'value ' + (d.avg_compa >= 1.0 ? 'green' : d.avg_compa >= 0.97 ? 'yellow' : 'red');
+  const belowMidEl = document.getElementById('s-below-mid');
+  belowMidEl.textContent = d.below_mid.toLocaleString();
+  belowMidEl.className = 'value ' + (d.pct_below_mid > 50 ? 'red' : 'yellow');
+  document.getElementById('s-below-mid-pct').textContent = `${d.pct_below_mid}% of workforce`;
+  document.getElementById('s-below-min').textContent = d.below_min.toLocaleString();
+
+  // Title chart
+  const titles = d.by_title.map(t => t.title);
+  const compas = d.by_title.map(t => t.avg_compa);
+  const tColors = compas.map(compaColor);
+  hBar('chart-title', titles, compas, tColors, 220);
+
+  // Distribution chart
+  const buckets = d.distribution;
+  const bLabels = Object.keys(buckets);
+  const bVals   = Object.values(buckets);
+  const bColors = ['#dc3545','#e07b39','#e6a817','#2ea043','#4a90e2'];
+  Plotly.newPlot('chart-dist', [{
+    type: 'bar', x: bLabels, y: bVals,
+    marker: {color: bColors},
+    text: bVals, textposition: 'outside', textfont: {color: FC, size: 11},
+  }], {
+    ...LAYOUT_BASE,
+    margin: {t: 10, b: 40, l: 30, r: 10},
+    height: 220,
+    xaxis: {tickfont: {size: 11, color: FC}, gridcolor: GC},
+    yaxis: {tickfont: {size: 11, color: FC}, gridcolor: GC},
+    bargap: 0.25,
+  }, {responsive: true, displayModeBar: false});
+
+  // Location table
+  const tbody = document.getElementById('loc-tbody');
+  tbody.innerHTML = '';
+  d.by_location.forEach(row => {
+    const pct = Math.min(100, ((row.avg_compa - 0.95) / 0.15) * 100);
+    const color = compaColor(row.avg_compa);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${row.location}</td>
+      <td><span style="color:${color};font-weight:600">${row.avg_compa.toFixed(3)}</span></td>
+      <td style="color:var(--muted)">${row.count}</td>
+      <td style="width:120px"><div class="compa-bar" style="width:${Math.max(4,pct)}%;background:${color}"></div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+async function loadSurvey() {
+  const d = await fetch('/api/demo/survey-results').then(r => r.json());
+  const m = d.manager;
+  const r = d.recruiter;
+
+  // Manager
+  document.getElementById('mgr-resp-pill').textContent = `${m.total_responded} of ${m.total_invited} responded`;
+  document.getElementById('mgr-resp-sub').textContent = `${Math.round(m.total_responded/m.total_invited*100)}% response rate`;
+  document.getElementById('m-vacancy').textContent = m.avg_vacancy_days;
+  const infEl = document.getElementById('m-informal');
+  infEl.textContent = m.informal_raise_pct + '%';
+  infEl.className = 'value ' + (m.informal_raise_pct > 40 ? 'red' : 'yellow');
+
+  const roleLabels = m.hard_to_fill_roles.map(x => x[0]);
+  const roleVals   = m.hard_to_fill_roles.map(x => x[1]);
+  hBar('chart-roles', roleLabels, roleVals, '#4a90e2', 180);
+
+  const benLabels = m.benefits_requested.map(x => x[0]);
+  const benVals   = m.benefits_requested.map(x => x[1]);
+  hBar('chart-benefits', benLabels, benVals, '#8e44ad', 160);
+
+  const mCompLabels = m.competitors.map(x => x[0]);
+  const mCompVals   = m.competitors.map(x => x[1]);
+  hBar('chart-mgr-comp', mCompLabels, mCompVals, '#e07b39', 140);
+
+  // Recruiter
+  document.getElementById('rec-resp-pill').textContent = `${r.total_responded} of ${r.total_invited} responded`;
+  document.getElementById('rec-resp-sub').textContent = `${Math.round(r.total_responded/r.total_invited*100)}% response rate`;
+  const acceptEl = document.getElementById('r-accept');
+  acceptEl.textContent = r.accept_rate_pct + '%';
+  acceptEl.className = 'value ' + (r.accept_rate_pct < 70 ? 'red' : 'yellow');
+  document.getElementById('r-accept-sub').textContent = `${r.total_accepted} of ${r.total_offers} offers`;
+  document.getElementById('r-gap').textContent = `$${r.avg_ask_gap.toFixed(2)}/hr`;
+  document.getElementById('r-declined').textContent = r.declined_pay;
+  document.getElementById('r-post-accept').textContent = r.lost_post_accept;
+
+  const rcLabels = r.competitors.map(x => x[0]);
+  const rcVals   = r.competitors.map(x => x[1]);
+  hBar('chart-rec-comp', rcLabels, rcVals, '#e07b39', 160);
+
+  const nsLabels = r.non_salary_priorities.map(x => x[0]);
+  const nsVals   = r.non_salary_priorities.map(x => x[1]);
+  hBar('chart-non-salary', nsLabels, nsVals, '#8e44ad', 130);
+
+  if (r.deterred_by_range_pct > 0) {
+    document.getElementById('deterred-note').textContent =
+      `⚠ ${r.deterred_by_range_pct}% of recruiters say the posted pay range is deterring candidates before they apply.`;
+  }
+}
+
+async function loadInsights(n) {
+  const container = document.getElementById('insights-container');
+  container.innerHTML = '<div style="color:var(--muted);font-size:13px"><span class="spinner"></span> Generating insights…</div>';
+  const d = await fetch(`/api/demo/combined-insights?company=${n}`).then(r => r.json());
+  if (!d.insights || d.insights.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted);font-size:13px">No cross-signal insights for this company at the selected locations.</p>';
+    return;
+  }
+  container.innerHTML = d.insights.map(ins => `
+    <div class="insight-card ${ins.severity}">
+      <div class="insight-loc">${ins.location} · compa ${ins.compa.toFixed(3)}</div>
+      <div class="insight-body">${ins.body}</div>
+    </div>
+  `).join('');
+}
+
+function selectCompany(n, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentCompany = n;
+  loadCensus(n);
+  loadInsights(n);
+}
+
+// Initial load
+loadCensus(currentCompany);
+loadSurvey();
+loadInsights(currentCompany);
+</script>
+</body>
+</html>
